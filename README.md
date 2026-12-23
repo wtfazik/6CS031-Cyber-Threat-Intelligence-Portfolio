@@ -3,6 +3,8 @@
 # Cyber Threat Intelligence
 
 **University of Wolverhampton · 6CS031 · 2026/27**  
+**[All 11 weekly reports in one Word document](report.docx)**
+
 [Read all eleven investigations](Portfolio/Final-Portfolio.md) · [Word portfolio](Portfolio/Final-Portfolio.docx) · [PDF](Portfolio/Final-Portfolio.pdf) · [Board briefing](Presentation/Board-briefing.pdf)
 
 I thought Wazuh had lost three SSH logins. All three happened before collection started. The harder question was why the next six logins spanned **112 seconds in Ubuntu and only 5.299 seconds in Wazuh**. A fixed difference between clocks would have preserved the interval.
