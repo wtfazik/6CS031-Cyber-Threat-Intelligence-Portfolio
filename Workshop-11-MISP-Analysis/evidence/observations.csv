@@ -1,0 +1,7 @@
+Evidence source,Observed count,Contribution to the check
+Seven-day dashboard,38 attributes,The display still showed the earlier total.
+Windows executable,10 file fields and 1 source reference,11 additional attributes
+ZIP archive,9 file fields and 1 source reference,10 additional attributes
+JavaScript file,9 file fields and 1 source reference,10 additional attributes
+Combined event records,28 file fields and 3 source references,31 additional attributes
+24-hour dashboard,69 attributes,The displayed count agreed with 38 + 31.

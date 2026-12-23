@@ -1,0 +1,6 @@
+Evidence source,Observation,Remaining question
+Process history,Four temporary files and a child process,Which activity belonged to the child?
+Mail transcript,A greeting and a request for encryption,Did the server accept a message?
+First file report,65 of 72 engines flagged the file,Did the reported input capture succeed?
+Second file report,61 of 71 engines flagged the file,Did either of the two services start after a restart?
+Manual register,17 indicators and eight technique mappings,Why did the CSV contain only 16 entries?

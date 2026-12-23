@@ -1,0 +1,7 @@
+Evidence source,Observed result,What this establishes
+Docker test output,Test container completed,The container runtime worked before MISP started.
+Compose health history,"One initial failure, then five healthy services",The same images worked on retry. The cause of the delay remains open.
+Web response log,HTTP 200,The application served its sign-in page.
+Role display,Standard user role active,The account had an ordinary member’s role.
+Database counts,148 galaxies and 185 taxonomies,The local collections contained classification data.
+Tag list and taxonomy,5 active markings from 8 entries,The selectable labels were a subset of the catalogue.

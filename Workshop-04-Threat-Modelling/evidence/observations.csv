@@ -1,0 +1,7 @@
+STRIDE category,Model entries,Proposed check
+Spoofing,6,Reject an unverified database peer.
+Tampering,13,Save a name containing an apostrophe without changing another row.
+Repudiation,4,"Trace a disputed edit to its actor, time and outcome."
+Information disclosure,2,Switch test accounts and check the cached attendance view.
+Denial of service,9,Measure whether database connections recover after demand falls.
+Elevation of privilege,32,Deny staff access when directory membership is uncertain.

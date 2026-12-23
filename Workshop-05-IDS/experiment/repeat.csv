@@ -1,0 +1,5 @@
+model,errors,accuracy,balanced_accuracy,macro_f1
+Decision tree,20,0.9993,0.8986,0.6078
+Random forest,9,0.9997,0.8811,0.6072
+Extra trees,24,0.9992,0.9113,0.6061
+Logistic regression,80,0.9972,0.9115,0.5620

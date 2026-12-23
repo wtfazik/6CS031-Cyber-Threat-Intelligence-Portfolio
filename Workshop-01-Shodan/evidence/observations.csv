@@ -1,0 +1,6 @@
+Evidence,Recorded result,Interpretation
+Apache search,"14,762,573 matches",Several records can describe one machine.
+With two filters,"161,213 matches",The second search retained 1.09% of the initial count.
+Host summary,4 days old,The summary reflects the latest observation for the host.
+File transfer response,5 days old,Using the host date would make this response appear one day newer.
+Database entry,18 days old,The later review still displayed the October observation.

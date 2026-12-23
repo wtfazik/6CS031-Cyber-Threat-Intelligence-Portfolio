@@ -1,0 +1,5 @@
+Classifier,Accuracy and errors,Balanced accuracy and macro F1
+Decision tree,0.9993 (20 errors),0.8986 and 0.6078
+Random forest,0.9997 (9 errors),0.8811 and 0.6072
+Extra trees,0.9992 (24 errors),0.9113 and 0.6061
+Logistic regression,0.9972 (80 errors),0.9141 and 0.5664
