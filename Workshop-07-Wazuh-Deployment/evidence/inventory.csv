@@ -1,0 +1,33 @@
+Local CVE record,Component,CVSS 3.1
+CVE-2026-69634,iSCSI,9.8
+CVE-2026-69639,libarchive,9.8
+CVE-2026-69883,iSCSI,9.8
+CVE-2026-69886,Imaging Component,9.8
+CVE-2026-70024,IIS,9.8
+CVE-2026-70147,PostScript driver,9.8
+CVE-2026-70153,PostScript driver,9.8
+CVE-2026-70157,System Information Console,9.8
+CVE-2026-83869,DNS Server,9.8
+CVE-2026-83888,CD-ROM driver,9.8
+CVE-2026-83935,Microsoft XML,9.8
+CVE-2026-84015,PPP EAP-TLS,9.8
+CVE-2026-85792,Routing and Remote Access,9.8
+CVE-2026-85806,Network Policy Server,9.8
+CVE-2026-85809,Routing and Remote Access,9.8
+CVE-2026-85814,Media Foundation,9.8
+CVE-2026-85928,Volume Manager extension,9.8
+CVE-2026-96096,Media Player,9.8
+CVE-2026-96219,LSASS,9.8
+CVE-2026-96909,BitLocker,9.8
+CVE-2026-96924,OLE,9.8
+CVE-2026-97805,Partition Management,9.8
+CVE-2026-97814,Text Shaping,9.8
+CVE-2026-97815,Error Reporting,9.8
+CVE-2026-97816,OpenSSH for Windows,9.8
+CVE-2026-100202,Message Queuing,9.8
+CVE-2026-100219,QUIC,9.8
+CVE-2026-100222,Network Policy Server,9.8
+CVE-2026-102210,Text Shaping,9.8
+CVE-2026-105010,Search,9.8
+CVE-2026-85818,Schannel,9.0
+CVE-2026-105008,Schannel,9.0

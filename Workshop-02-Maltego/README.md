@@ -1,45 +1,72 @@
-[← W01](../Workshop-01-Shodan/README.md) · [Index](../README.md) · [W03 →](../Workshop-03-ANYRUN/README.md)
+[← W01](../Workshop-01-Shodan/README.md) · [Portfolio index](../README.md) · [W03 →](../Workshop-03-ANYRUN/README.md)
 
 **6CS031   /   Week 02   /   Maltego**
 
-# Who drew the connection?
+# Confidence in a Maltego affiliation graph
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx)
 
-My first Maltego graph seemed to connect two performers with the same city. Opening the saved GraphML changed my reading of it. One path went through an agency. I could establish where the agency had an office. The graph gave me no basis for placing either person’s home there.
+> **Finding**  Five of the seven links in my discovery graph came from my own review. Only two came directly from Maltego.
+>
+> **Decision**  Report the documented professional connection with moderate confidence. Exclude inferences about residence or current ownership.
 
-![Discovery graph • seven links. Transform results 2, Added by hand 5.](evidence/comparison.svg)
+## A search result and a judgement
 
-## Which results survived review?
+Two name searches yielded 19 candidate articles between them. I kept one article per person after comparing professional profiles. The distinction between a tool result and a manual decision mattered when I followed a location back to an agency office. That office says where the representative works. The person’s home remained outside the evidence.
 
-The two name searches suggested 17 articles for one person and two for the other. I retained one per person after comparing their professional profiles. In the company graph, all 24 search links started at the organisation. I could verify the founder names against its history, but I had used that very page to draw the links.
+## Two kinds of missing data
 
-The saved image also predates the company search. That matters when someone wants to know which automatic searches I actually completed. I could not substantiate the separate enrichment steps from the image.
+The archive listed 165 captures. Maltego returned 24 snapshot entities (Figure 1). HTTP 425 responses and connection warnings prevented me from verifying a historical contact. I cannot tell how many pages contained one. I also lack a record of the individual Google searches, result expansion and IBM Watson enrichment. Those steps remain unverified.
 
-## What an archive count misses
+![The footprint graph shows 24 purple snapshot nodes in the upper cluster. The lower cluster contains contact categories.](evidence/snapshots.png)
 
-The archive listed 165 captures. Maltego returned 24 snapshots, and connection warnings and HTTP 425 responses prevented me from verifying the historical contact details. Next time I would log which captures opened successfully before comparing years. A failed retrieval can look remarkably like a change to a website.
+*Figure 1. The footprint graph shows 24 purple snapshot nodes in the upper cluster. The lower cluster contains contact categories.*
 
-## Which links came from Maltego?
+## Confidence and privacy
 
-I counted links in four saved GraphML files and separated the relationships that Maltego returned from those I added after reviewing public sources. The two footprint graphs are different views of the same investigation.
+I saved the company graph at 16:28, before the 16:32:53 search. Figure 2 shows the manual connections. Matching four labels to the page I had transcribed checked my accuracy. It supplied no independent confirmation. I kept the graph structure and omitted personal names and contact details from the public version.
 
-| Graph and node count | Automated links | Manual links |
+![The company graph links the About and Team pages to manually added entities. The crop excludes names.](evidence/affiliation-edges.png)
+
+*Figure 2. The company graph links the About and Team pages to manually added entities. The crop excludes names.*
+
+## Provenance of graph links and search results
+
+I compared the session log with four GraphML exports from Maltego Graph Desktop 4.14.0. I rated a directly observed count high and a relationship supported only by one publisher moderate.
+
+## Saved graphs
+
+| View | Nodes | Transform links | Manual links |
+| :--- | :--- | :--- | :--- |
+| Discovery | 9 | 2 | 5 |
+| Full footprint | 37 | 30 | 5 |
+| Presentation | 13 | 7 | 4 |
+| Organisation | 33 | 24 | 10 |
+
+[Download this table as CSV](evidence/observations.csv)
+
+## Transform results and checks
+
+| Transform or source | Result | Confidence in the stated finding |
 | :--- | :--- | :--- |
-| Discovery, 9 nodes | 2 | 5 |
-| Full footprint, 37 nodes | 30 | 5 |
-| Presentation view, 13 nodes | 7 | 4 |
-| Organisation, 33 nodes | 24 | 10 |
+| Search Page Titles | 2 and 17 candidates | Moderate for identity after profile checks |
+| To Email Addresses | 2 matched the agency page | High for the published listings |
+| To Phone Numbers | 3 of 4 matched, including a fax | High for those three entries |
+| To Snapshots | 24 snapshots, 2 shown in the short graph | High for count, low for historical contact details |
+| Search Web | 24 links from the company node | High for search origin |
+| About and Team pages | 4 founder labels checked | Moderate for founding roles |
 
-I retained two of the 24 archive snapshots in the presentation view. The full file preserves the other 22. I also checked four founder labels against the company history. Because I used that page to draw the links, agreement checks transcription. Independent confirmation would require another source.
+[Download this table as CSV](evidence/assessment.csv)
 
-## Sources and scope
+The two footprint files overlap. Adding their counts would double-count evidence. The archive and company searches each returned 24 results in separate tasks.
 
-Four local Maltego graph exports and a session log from 12 November 2026. Personal identifiers and contact details are omitted.
+## Evidence and references
 
-- [Funicular Films • Company history](https://funicularfilms.com/about-us/)
-- [Maltego • Product documentation](https://docs.maltego.com/)
+Four GraphML exports and the Maltego session log, 12 November 2026. Times are local to the session (UTC+5).
+
+- [Maltego. Product documentation](https://docs.maltego.com/)
+- [Maltego. Beginner’s guide to setting up a desktop account](https://www.maltego.com/blog/beginners-guide-to-maltego-setting-up-maltego-community-edition-ce/)
 
 ---
 
-[← W01](../Workshop-01-Shodan/README.md) · [Index](../README.md) · [W03 →](../Workshop-03-ANYRUN/README.md)
+[← W01](../Workshop-01-Shodan/README.md) · [Portfolio index](../README.md) · [W03 →](../Workshop-03-ANYRUN/README.md)

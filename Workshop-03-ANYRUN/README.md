@@ -1,46 +1,80 @@
-[← W02](../Workshop-02-Maltego/README.md) · [Index](../README.md) · [W04 →](../Workshop-04-Threat-Modelling/README.md)
+[← W02](../Workshop-02-Maltego/README.md) · [Portfolio index](../README.md) · [W04 →](../Workshop-04-Threat-Modelling/README.md)
 
 **6CS031   /   Week 03   /   ANY.RUN and VirusTotal**
 
-# Did a message leave the machine?
+# Evidence for attempted credential collection
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx)
 
-In the Agent Tesla recording I followed a child process back to the parent that also created four temporary files. The registry reads supported an ATT&CK mapping to Query Registry (T1012). I could see why the credential alerts warranted investigation, but the recording did not establish which secret, if any, the process obtained.
+> **Finding**  The sandbox recorded credential alerts and a mail connection. It left successful collection and delivery unconfirmed.
+>
+> **Decision**  Prioritise a comparison with server acceptance logs before escalating the incident as a data loss.
 
-![Indicators in the review. CSV records 16, Manual register 17.](evidence/comparison.svg)
+## Process history and the mail exchange
 
-## Where the mail evidence stops
+In a 58-second Windows 10 recording, I traced RegSvcs.exe back to the parent process that created four temporary files. The child’s timeline and alerts appear in Figures 1 and 2. The sandbox identified Agent Tesla in memory and reported possible credential access. I could verify a request to encrypt the mail session (Figure 3). I saw no receipt for a delivered message.
 
-The transcript showed a server greeting and a STARTTLS request. I kept the mail protocol mapping tentative. To decide whether data left the machine I would match the process timeline against the mail server’s acceptance and delivery records. The location of a mail server tells me little about who operated the sample.
+![Child process timeline from the Agent Tesla session, beginning 712 milliseconds into the run.](evidence/process-timeline.png)
 
-## Keeping runs separate
+*Figure 1. Child process timeline from the Agent Tesla session, beginning 712 milliseconds into the run.*
 
-My search between 16 May and 12 November 2026 found no public ANY.RUN analysis for the other two assigned files. I used VirusTotal reports for those comparisons. Combining their observations into a single timeline would imply that events from separate environments happened together. The labels included DcRAT for the first file and Gulpix or Sfuzuan for the second.
+![The process panel shows memory detections and possible collection. The mapping table covers selected evidence across four cases.](evidence/process-alerts.png)
 
-The engine votes helped me prioritise review. For the second file I would look for evidence that either reported service started after a restart. That would carry more weight than seeing a shared resolver in the indicator list. In a separate AsyncRAT case, I would check the scheduled task history before treating the network alert as proof of exploitation.
+*Figure 2. The process panel shows memory detections and possible collection. The mapping table covers selected evidence across four cases.*
 
-## What the sandbox records established
+![The recorded STARTTLS request concerns transport encryption. Message delivery remains unverified.](evidence/mail-request.png)
 
-I separated observations from a single 58-second sandbox session from two file reports that aggregate multiple runs. For each source I recorded which conclusion would need additional evidence.
+*Figure 3. The recorded STARTTLS request concerns transport encryption. Message delivery remains unverified.*
 
-| Evidence source | Observation | Remaining question |
+## Limits of attribution
+
+Using the Diamond Model, I could describe a suspected collection capability and the mail infrastructure it contacted. The recording identified neither the operator nor a real victim. The mail server’s location adds no reliable evidence about the operator. That distinction kept me from treating an infrastructure observation as attribution.
+
+## Separate execution histories
+
+My public ANY.RUN searches for two other files returned no analysis in the 16 May to 12 November 2026 window. I used matching VirusTotal reports instead. For the second file, two service entries justify checking for a start after reboot. A fourth case, AsyncRAT, showed scheduled activity. Its network signature left exploitation unresolved. I kept each case separate because the reports can combine observations from different runs.
+
+## Indicator inventory and ATT&CK assessment
+
+I reconciled the 16 entries in my CSV with my 17-entry manual register. The additional item is a shared resolver from the second file report. The counts below preserve each indicator category without publishing values.
+
+## Indicator inventory
+
+| Case | Count | Observed categories |
 | :--- | :--- | :--- |
-| Process history | Four temporary files and a child process | Which activity belonged to the child? |
-| Mail transcript | A greeting and a request for encryption | Did the server accept a message? |
-| First file report | 65 of 72 engines flagged the file | Did the reported input capture succeed? |
-| Second file report | 61 of 71 engines flagged the file | Did either of the two services start after a restart? |
-| Manual register | 17 indicators and eight technique mappings | Why did the CSV contain only 16 entries? |
+| Agent Tesla | 5 | 2 file digests, mail domain, network endpoint, process |
+| DcRAT label | 3 | File digest, domain, dropped file |
+| Gulpix or Sfuzuan labels | 6 | 2 file digests, 2 domains, 2 services |
+| AsyncRAT | 3 | File digest, 2 domains |
 
-I traced the extra entry to a shared resolver in the second report. Its presence has limited value without corroboration. Neither assigned file had a public ANY.RUN analysis in the original search window, so I used VirusTotal for the two comparisons and kept their observations separate from the recorded session.
+[Download this table as CSV](evidence/observations.csv)
 
-## Sources and scope
+## Eight selected ATT&CK mappings
 
-ANY.RUN session notes, two VirusTotal file reports and my manual indicator register. Sample links, destinations and authentication data are withheld.
+| Case | Technique | Basis and confidence |
+| :--- | :--- | :--- |
+| Agent Tesla | T1012 · Query Registry | Observed registry reads |
+| Agent Tesla | T1071.003 · Mail Protocols | Mail observed, command use uncertain |
+| DcRAT | T1562 · Impair Defenses | Reported Defender changes |
+| DcRAT | T1056 · Input Capture | Tag only, collection uncertain |
+| DcRAT | T1053 · Scheduled Task/Job | Reported technique tag |
+| Gulpix / Sfuzuan | T1543 · Create or Modify System Process | Two service entries, startup unverified |
+| Gulpix / Sfuzuan | T1112 · Modify Registry | Recorded Internet setting change |
+| AsyncRAT | T1053.005 · Scheduled Task | Scheduled activity in separate report |
 
-- [MITRE ATT&CK • Query Registry](https://attack.mitre.org/techniques/T1012/)
-- [MITRE ATT&CK • Mail protocols](https://attack.mitre.org/techniques/T1071/003/)
+[Download this table as CSV](evidence/assessment.csv)
+
+VirusTotal recorded 65 of 72 detections for the first comparison file and 61 of 71 for the second. These ratios measure engine agreement. They cannot establish persistence or transfer.
+
+## Evidence and references
+
+ANY.RUN process and network captures, two VirusTotal behaviour reports and a manual indicator register reviewed on 12 November 2026.
+
+- [MITRE ATT&CK. Query Registry](https://attack.mitre.org/techniques/T1012/)
+- [MITRE ATT&CK. Mail Protocols](https://attack.mitre.org/techniques/T1071/003/)
+- [ANY.RUN. Malware analysis reporting](https://any.run/cybersecurity-blog/malware-analysis-report/)
+- [Caltagirone, Pendergast and Betz (2013). The Diamond Model of Intrusion Analysis](https://www.semanticscholar.org/paper/The-Diamond-Model-of-Intrusion-Analysis-Caltagirone-Pendergast/6ca4981f4f0c31f8af717d387fc9a1691be81353)
 
 ---
 
-[← W02](../Workshop-02-Maltego/README.md) · [Index](../README.md) · [W04 →](../Workshop-04-Threat-Modelling/README.md)
+[← W02](../Workshop-02-Maltego/README.md) · [Portfolio index](../README.md) · [W04 →](../Workshop-04-Threat-Modelling/README.md)

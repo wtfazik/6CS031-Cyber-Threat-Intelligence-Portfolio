@@ -1,0 +1,5 @@
+Model,Sample macro F1,Misses,False alarms,Unique macro F1
+Decision tree,0.6467 ± 0.0478,45,83,0.6498
+Random forest,0.6745 ± 0.0456,29,5,0.6927
+Extra trees,0.6902 ± 0.0544,17,74,0.6859
+Logistic regression,0.6379 ± 0.0606,26,315,0.6030

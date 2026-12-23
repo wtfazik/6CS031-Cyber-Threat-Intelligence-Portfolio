@@ -1,0 +1,6 @@
+Marking,Permitted audience
+TLP:RED,Original individual recipients only
+TLP:AMBER+STRICT,People who need the information within the recipient’s organisation
+TLP:AMBER,The organisation and its clients on a protective need-to-know basis
+TLP:GREEN,The relevant community through private channels
+TLP:CLEAR,"Anyone, subject to copyright rules"

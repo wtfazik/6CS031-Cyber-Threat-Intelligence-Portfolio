@@ -1,0 +1,9 @@
+Case,Technique,Basis and confidence
+Agent Tesla,T1012 · Query Registry,Observed registry reads
+Agent Tesla,T1071.003 · Mail Protocols,"Mail observed, command use uncertain"
+DcRAT,T1562 · Impair Defenses,Reported Defender changes
+DcRAT,T1056 · Input Capture,"Tag only, collection uncertain"
+DcRAT,T1053 · Scheduled Task/Job,Reported technique tag
+Gulpix / Sfuzuan,T1543 · Create or Modify System Process,"Two service entries, startup unverified"
+Gulpix / Sfuzuan,T1112 · Modify Registry,Recorded Internet setting change
+AsyncRAT,T1053.005 · Scheduled Task,Scheduled activity in separate report

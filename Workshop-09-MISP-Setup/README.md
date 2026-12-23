@@ -1,48 +1,73 @@
-[← W08](../Workshop-08-Wazuh-Detection/README.md) · [Index](../README.md) · [W10 →](../Workshop-10-MISP-Intelligence/README.md)
+[← W08](../Workshop-08-Wazuh-Detection/README.md) · [Portfolio index](../README.md) · [W10 →](../Workshop-10-MISP-Intelligence/README.md)
 
 **6CS031   /   Week 09   /   MISP deployment**
 
-# Who could see a labelled event?
+# MISP readiness and event visibility
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx)
 
-Docker completed its test on my local Ubuntu Server VM. MISP stopped during its first startup when the modules service failed a health check. By the time I inspected it, the service was healthy. I retried with the same images so that I could tell whether those images worked.
+> **Finding**  After a failed startup check, all five MISP services reported healthy. The five sharing labels I enabled left access across organisations unverified.
+>
+> **Decision**  Keep sensitive reports out of the lab until an ordinary user in a second organisation fails to retrieve a restricted test event.
 
-![TLP taxonomy • local setup. Available entries 8, Active markings 5.](evidence/comparison.svg)
+## The failed startup check
 
-## From a web response to a role
+Docker ran its test container on Ubuntu Server 24.04 in VMware. I used this local instance in place of Azure. My notes record that the modules service failed its initial health check. By the next inspection it was healthy. I retried the web service using the original images. Figure 1 shows the result. That success makes a persistent image fault less likely. The original failure log is missing, so I cannot distinguish slow initialisation from a temporary dependency failure.
 
-The sign-in page returned HTTP 200 after the retry. I then checked the organisation and standard User role in MISP 3.0.1. The status code alone could not tell me which role the account held. I still have no explanation for the first health check failure.
+![All five services report healthy after the retry.](evidence/service-health.png)
 
-## A label and a permission
+*Figure 1. All five services report healthy after the retry.*
 
-I activated five entries in the Traffic Light Protocol taxonomy. Under FIRST’s guidance, TLP:AMBER can include a client who needs information for protection. TLP:AMBER+STRICT restricts circulation to the recipient’s organisation.
+## The limit of a successful sign-in
 
-I would use a harmless test event and compare the view from two organisations before trusting the distribution settings. Seeing the right tag in my own account only showed me what I had selected.
+I changed the default administrator password, restricted the tunnel to the local machine and checked the ordinary User role in MISP 3.0.1. Figure 2 shows the available markings. Selecting a handling label gave me no evidence of what another organisation could read. For example, a client at risk could receive a necessary warning under TLP:AMBER. Under TLP:AMBER+STRICT, I would first need permission to share outside my organisation.
 
-## MISP startup and sharing checks
+![The local selector shows the five enabled TLP markings.](evidence/tag-selection.png)
 
-I compared the container status log with the web response, the application’s role display and the classification tables. Each check answered a separate question about whether the lab was ready to use.
+*Figure 2. The local selector shows the five enabled TLP markings.*
 
-| Evidence source | Observed result | What this establishes |
+## Proposed access test
+
+A repeatable API check could compare the same harmless event from two ordinary accounts. The owner should see it. The second organisation should see neither a listing nor the event itself. I have yet to run this test. If both requests failed, I could be looking at a broken account. The owner’s successful request is therefore a necessary control.
+
+## Service checks and handling rules
+
+I compared the status capture with the application response and database counts. I then checked which Traffic Light Protocol markings appeared in the tag selector and matched their intended audiences to FIRST guidance.
+
+## Observed deployment results
+
+| Evidence | Result | Scope |
 | :--- | :--- | :--- |
-| Docker test output | Test container completed | The container runtime worked before MISP started. |
-| Compose health history | One initial failure, then five healthy services | The same images worked on retry. The cause of the delay remains open. |
-| Web response log | HTTP 200 | The application served its sign-in page. |
-| Role display | Standard user role active | The account had an ordinary member’s role. |
-| Database counts | 148 galaxies and 185 taxonomies | The local collections contained classification data. |
-| Tag list and taxonomy | 5 active markings from 8 entries | The selectable labels were a subset of the catalogue. |
+| Container status | 5 healthy | After retry only |
+| Sign-in page | HTTP 200 | Page reachable |
+| Database | 148 galaxies | Context for events |
+| Database | 185 taxonomies | Classification vocabularies |
+| TLP selector | 5 of 8 entries | Enabled markings |
 
-The enabled markings record how recipients should handle information. To assess actual visibility, I would compare access to a harmless event from two different organisations. I did not run that comparison.
+[Download this table as CSV](evidence/observations.csv)
 
-## Sources and scope
+## Audience permitted by each active marking
 
-Local Compose health history, MISP role view, taxonomy counts and tag list. The lab ran on Ubuntu Server 24.04 in VMware.
+| Marking | Permitted audience |
+| :--- | :--- |
+| TLP:RED | Original individual recipients only |
+| TLP:AMBER+STRICT | People who need the information within the recipient’s organisation |
+| TLP:AMBER | The organisation and its clients on a protective need-to-know basis |
+| TLP:GREEN | The relevant community through private channels |
+| TLP:CLEAR | Anyone, subject to copyright rules |
 
-- [Docker • Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
-- [MISP • Docker deployment](https://github.com/MISP/misp-docker)
-- [FIRST • TLP 2.0](https://www.first.org/tlp/)
+[Download this table as CSV](evidence/assessment.csv)
+
+Before extending access beyond this lab, I recommend verifying TLS certificate validation and restoring a protected backup into an isolated instance. Both checks remain outstanding.
+
+## Evidence and references
+
+Local Docker status output, MISP user view, database counts and tag selector.
+
+- [MISP Project. Docker deployment](https://github.com/MISP/misp-docker)
+- [MISP Project. Taxonomies](https://github.com/MISP/misp-taxonomies)
+- [FIRST. Traffic Light Protocol 2.0](https://www.first.org/tlp/)
 
 ---
 
-[← W08](../Workshop-08-Wazuh-Detection/README.md) · [Index](../README.md) · [W10 →](../Workshop-10-MISP-Intelligence/README.md)
+[← W08](../Workshop-08-Wazuh-Detection/README.md) · [Portfolio index](../README.md) · [W10 →](../Workshop-10-MISP-Intelligence/README.md)

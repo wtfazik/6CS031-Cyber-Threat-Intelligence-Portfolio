@@ -1,0 +1,7 @@
+Transform or source,Result,Confidence in the stated finding
+Search Page Titles,2 and 17 candidates,Moderate for identity after profile checks
+To Email Addresses,2 matched the agency page,High for the published listings
+To Phone Numbers,"3 of 4 matched, including a fax",High for those three entries
+To Snapshots,"24 snapshots, 2 shown in the short graph","High for count, low for historical contact details"
+Search Web,24 links from the company node,High for search origin
+About and Team pages,4 founder labels checked,Moderate for founding roles

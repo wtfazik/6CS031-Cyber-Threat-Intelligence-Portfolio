@@ -1,0 +1,18 @@
+ID,Flow,Threat,Proposed control
+2,F1,Customer spoofing,Bind session to verified identity.
+23,F10,Service spoofing,Verify service certificates and identity.
+3,F1,Teller input tampering,Reject invalid amounts server-side before debit.
+25,F10,Transaction input tampering,Bind approval and enforce one debit per transaction.
+4,F1,Teller repudiation,"Record protected, correlated server events."
+26,F10,Transaction repudiation,Correlate ledger commits and dispense acknowledgements.
+5,F1,Request sniffing,Validate TLS certificates and minimise identifiers.
+19,F8,Weak resource access,Check account authorisation per operation.
+6,F1,Teller process crash,Rate-limit requests and bound work.
+28,F10,Transaction interruption,"Bound queues, timeouts and retries."
+9,F1,Teller code execution,Patch dependencies and limit privileges.
+10,F1,Execution-flow change,Enforce withdrawal policy server-side.
+16,F7,Ledger destination spoofing,Verify ledger identity.
+17,F7,Resource exhaustion,Bound pending writes.
+18,F8,Ledger source spoofing,Authenticate ledger replies.
+21,F9,Dispenser repudiation,Log dispensing receipts.
+22,F9,Dispense-flow interruption,Reconcile interrupted withdrawals.

@@ -1,0 +1,23 @@
+[
+  {
+    "sha256": "[redacted]",
+    "file_type": "EXE",
+    "signature": "LummaStealer",
+    "source": "[redacted]",
+    "tlp": "TLP:CLEAR"
+  },
+  {
+    "sha256": "[redacted]",
+    "file_type": "ZIP",
+    "signature": "AsyncRAT",
+    "source": "[redacted]",
+    "tlp": "TLP:CLEAR"
+  },
+  {
+    "sha256": "[redacted]",
+    "file_type": "JavaScript",
+    "signature": "RemcosRAT",
+    "source": "[redacted]",
+    "tlp": "TLP:CLEAR"
+  }
+]

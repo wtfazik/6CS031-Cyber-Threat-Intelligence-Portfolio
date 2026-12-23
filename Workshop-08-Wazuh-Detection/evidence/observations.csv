@@ -1,6 +1,7 @@
-Comparison,Journal,Wazuh export
-Successful logins before collection,3,0 matches
-Successful logins after collection began,6,6 matches
-All successful logins,9,6 matches
-Time between first and last matched records,112 seconds,5.3 seconds by alert time
-"Last matched login, UTC",18:01:40,18:00:52 by alert time
+Journal UTC,Alert UTC,Difference (s)
+17:59:48,18:00:47.061,+59.061
+18:00:01,18:00:47.962,+46.962
+18:00:41,18:00:48.238,+7.238
+18:01:02,18:00:48.376,−13.624
+18:01:21,18:00:50.839,−30.161
+18:01:40,18:00:52.360,−47.640

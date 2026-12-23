@@ -1,47 +1,80 @@
-[← W07](../Workshop-07-Wazuh-Deployment/README.md) · [Index](../README.md) · [W09 →](../Workshop-09-MISP-Setup/README.md)
+[← W07](../Workshop-07-Wazuh-Deployment/README.md) · [Portfolio index](../README.md) · [W09 →](../Workshop-09-MISP-Setup/README.md)
 
 **6CS031   /   Week 08   /   SSH monitoring**
 
-# Three logins before collection
+# SSH collection gaps and conflicting clocks
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx)
 
-I started with a discrepancy in a 15-minute window on 17 December 2026. The last successful SSH login came from the virtual adapter on my own Windows host. The DHCP lease placed the other lab machine elsewhere. Blocking the source would have interrupted my access.
+> **Finding**  Wazuh recorded all six SSH logins after journal collection began. Three earlier successes explain the gap with Ubuntu.
+>
+> **Decision**  The observed logins fit routine administration. Check clock histories before using these alerts to measure detection speed.
 
-![Successful SSH logins. Ubuntu journal 9, Wazuh matches 6, Before collection 3.](evidence/comparison.svg)
+## Checking the source
 
-## Where collection actually began
+I compared the Ubuntu journal and Wazuh export from 17:48 to 18:03 UTC. The journal contained nine successes. The six dashboard hits showed successful authentication (Figure 1). The final login came from my Windows virtual adapter. VMware Tools and the DHCP lease placed Kali elsewhere. Blocking the recorded source would have interrupted my own access.
 
-The third login occurred at 17:59:18 UTC. Six seconds later the collector began reading the journal. I matched each subsequent login using its original timestamp, process ID and source port. All six matches carried rule 5715.
+![The six filtered events show successful SSH authentication under rule 5715.](evidence/ssh-success.png)
 
-The last Wazuh alert was stamped 18:00:52. Ubuntu recorded the login at 18:01:40. I would check both clocks before trying to measure detection delay. Alert time alone even gave the events the wrong apparent order across the two systems.
+*Figure 1. The six filtered events show successful SSH authentication under rule 5715.*
 
-## What the offline test added
+## Testing the timing explanation
 
-Separate synthetic records exercised rules 5760 and 5763. That showed how the rules classified failures. The observed journal contained successful public key administration and no failed passwords during the interval. I found no basis for reporting a live brute-force incident.
+The third login preceded collector startup by six seconds (Figure 2). The next six spanned 112 seconds in Ubuntu but only 5.299 seconds in Wazuh (Figure 4). A constant clock offset preserves elapsed time. Batch processing might compress the alert times, but on synchronised clocks it cannot explain an alert apparently arriving 47.640 seconds before its source event. A clock adjustment in a virtual machine remains possible.
 
-## Reconciling the SSH journal with Wazuh
+![The Ubuntu journal marks the start of collection at 17:59:24 UTC.](evidence/collector-start.png)
 
-I compared a 15-minute slice of the Ubuntu journal with the Wazuh event export. I split the journal at collector startup and matched later entries by event time, process and source port. I excluded the separate synthetic test.
+*Figure 2. The Ubuntu journal marks the start of collection at 17:59:24 UTC.*
 
-| Comparison | Journal | Wazuh export |
+![Elapsed time from each system’s first record. The six alerts cluster within 5.299 seconds.](evidence/elapsed.png)
+
+*Figure 4. Elapsed time from each system’s first record. The six alerts cluster within 5.299 seconds.*
+
+## Separating the offline test
+
+The journal showed no failed passwords. In a separate synthetic test, rule 5760 classified failures as password guessing. Only one test series produced rule 5763 for brute force (Figure 3). That result tells me how the rules classified the test records. It gives me no evidence of a live attack.
+
+![The offline test output shows one aggregate classification across two synthetic series.](evidence/offline-results.png)
+
+*Figure 3. The offline test output shows one aggregate classification across two synthetic series.*
+
+## Six matched logins across two clocks
+
+I matched journal entries to exported events by the original log time, process and source port. I subtracted each journal time from its alert timestamp. Negative values indicate an earlier alert clock reading.
+
+## Matched events on 17 December 2026
+
+| Journal UTC | Alert UTC | Difference (s) |
 | :--- | :--- | :--- |
-| Successful logins before collection | 3 | 0 matches |
-| Successful logins after collection began | 6 | 6 matches |
-| All successful logins | 9 | 6 matches |
-| Time between first and last matched records | 112 seconds | 5.3 seconds by alert time |
-| Last matched login, UTC | 18:01:40 | 18:00:52 by alert time |
+| 17:59:48 | 18:00:47.061 | +59.061 |
+| 18:00:01 | 18:00:47.962 | +46.962 |
+| 18:00:41 | 18:00:48.238 | +7.238 |
+| 18:01:02 | 18:00:48.376 | −13.624 |
+| 18:01:21 | 18:00:50.839 | −30.161 |
+| 18:01:40 | 18:00:52.360 | −47.640 |
 
-The third login preceded collection by six seconds. Restricting the comparison to the monitored interval accounts for all six subsequent logins. The timestamps still disagree, so I would check the clocks before estimating detection delay. The journal showed no failed passwords in this interval.
+[Download this table as CSV](evidence/observations.csv)
 
-## Sources and scope
+## Observed and synthetic evidence
 
-My Ubuntu journal, Wazuh export, virtual network records and separate offline rule tests from 17 December 2026.
+| Source | Result | Interpretation |
+| :--- | :--- | :--- |
+| Live journal | Nine successes | Three before collection |
+| Live dashboard | Six rule 5715 matches | Valid Accounts and Remote Services |
+| Offline samples | Two sets of nine entries | One aggregate brute-force alert |
 
-- [Wazuh • SSH rule definitions](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0095-sshd_rules.xml)
-- [Wazuh • Rule testing](https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html)
-- [MITRE ATT&CK • T1110](https://attack.mitre.org/techniques/T1110/)
+[Download this table as CSV](evidence/assessment.csv)
+
+The journal records whole seconds. The displayed differences retain the export’s precision, so they cannot establish millisecond latency. The saved material lacks time synchronisation status. The next check is to compare guest and manager clock histories with collector activity, then repeat a benign login after synchronisation.
+
+## Evidence and references
+
+Ubuntu journal, Wazuh event export, virtual network records and a separate offline rule test, 17 December 2026.
+
+- [Wazuh 4.14.10. SSH rule definitions](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0095-sshd_rules.xml)
+- [Wazuh. Testing decoders and rules](https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html)
+- [MITRE ATT&CK. Brute Force](https://attack.mitre.org/techniques/T1110/)
 
 ---
 
-[← W07](../Workshop-07-Wazuh-Deployment/README.md) · [Index](../README.md) · [W09 →](../Workshop-09-MISP-Setup/README.md)
+[← W07](../Workshop-07-Wazuh-Deployment/README.md) · [Portfolio index](../README.md) · [W09 →](../Workshop-09-MISP-Setup/README.md)

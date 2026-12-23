@@ -1,0 +1,4 @@
+Record,Observed,Risk and owner action
+Host summary,12 Nov · 4 days,A newer host date may obscure an older service record. Check the response.
+"FTP, TCP 21",11 Nov · 5 days,Continued need is unclear. Confirm clients and transport protection.
+"MongoDB, TCP 27017",29 Oct · 18 days,Permissions are uncertain. Review roles and network restrictions.

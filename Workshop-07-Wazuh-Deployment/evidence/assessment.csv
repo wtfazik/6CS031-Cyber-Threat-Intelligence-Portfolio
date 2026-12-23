@@ -1,0 +1,11 @@
+Local CVE record,Component,CVSS 3.1
+CVE-2026-69634,iSCSI,9.8
+CVE-2026-69639,libarchive,9.8
+CVE-2026-69883,iSCSI,9.8
+CVE-2026-69886,Imaging Component,9.8
+CVE-2026-70024,IIS,9.8
+CVE-2026-70147,PostScript driver,9.8
+CVE-2026-70153,PostScript driver,9.8
+CVE-2026-70157,System Information Console,9.8
+CVE-2026-83869,DNS Server,9.8
+CVE-2026-83888,CD-ROM driver,9.8

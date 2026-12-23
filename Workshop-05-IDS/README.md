@@ -1,51 +1,100 @@
-[← W04](../Workshop-04-Threat-Modelling/README.md) · [Index](../README.md) · [W06 →](../Workshop-06-Dark-Web/README.md)
+[← W04](../Workshop-04-Threat-Modelling/README.md) · [Portfolio index](../README.md) · [W06 →](../Workshop-06-Dark-Web/README.md)
 
 **6CS031   /   Week 05   /   DREAD and intrusion detection**
 
-# Which errors would I accept?
+# Withdrawal risk and detection errors
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv) · [Reproduce the comparison](experiment/README.md)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [All 17 proposed controls](evidence/controls.csv) · [Full IDS experiment](experiment/README.md) · [Notebook](experiment/Review.ipynb)
 
-A customer disputes a debit and says the machine dispensed nothing. In my teller model I would match the approval and ledger entry to the dispenser’s response on flow F10. A missing receipt would trigger reconciliation. Repeating the request with the same transaction ID should never release cash twice.
+> **Finding**  Two teller threats tied at 14 out of 15. In the separate intrusion detection exercise, the model with the fewest false alarms missed 12 more attacks than Extra Trees.
+>
+> **Decision**  Check teller requests first. I favour Random Forest for a small review team because it produced just five false alarms.
 
-![Errors on 28,996 held-out records. Decision tree 20, Random forest 9, Extra trees 24, Logistic regression 80.](evidence/comparison.svg)
+## What a debit can prove
 
-## When the headline result changes
+I split the withdrawal into approval, ledger and cash delivery steps (Figure 1). A debit records an instruction. If the dispenser fails afterwards, I need one transaction reference across approval, debit and dispenser receipt to resolve a dispute. A retry on the agency reporting path must never trigger a second debit.
 
-In the separate intrusion detection exercise I drew 62,516 rows with replacement from the ten percent KDD Cup 1999 file. I kept identical labelled records together and used the first grouped split. The resulting test set held 28,996 rows. I fitted the transformations on the training partition.
+![My original teller model and the threat list in Microsoft Threat Modeling Tool.](evidence/withdrawal.png)
 
-The random forest made the fewest mistakes. The decision tree caught all three nmap examples and the forest caught two. The tree also led narrowly on macro F1. Its feature plot shows how heavily the fitted tree relied on destination bytes.
+*Figure 1. My original teller model and the threat list in Microsoft Threat Modeling Tool.*
 
-## The hardest result to interpret
+## Why the first split misled me
 
-All four models missed the only buffer_overflow example. Other labels had no test cases and contributed zero to the macro average. A missed case tells me a model failed once. An absent class tells me I have yet to test it. I would repeat the grouped evaluation and check recent traffic before recommending a model. In a repeat run the logistic model again made 80 errors, with macro F1 of 0.5620 against the original 0.5664. I kept both runs separate.
+Logistic regression missed just two attacks in my saved test. A single group of 24,111 identical rows made that split unusual. The smurf class accounted for 83.15% of test traffic and 33.37% of training traffic. I repeated the comparison with five grouped folds. Deduplicating the data changed the macro F1 leader from Extra Trees to Random Forest.
 
-## Withdrawal risk and detection errors
+## The price of a missed attack
 
-I reviewed 17 of 36 threats in my withdrawal model. Input tampering and interception each scored 14 out of 15 under DREAD. For a disputed debit, I would reconcile the ledger entry with the dispenser receipt. Separately, I compared four intrusion classifiers on the same 28,996 held-out KDD Cup records.
+Across all five folds, Extra Trees avoided 12 misses at the cost of 69 more false alarms than Random Forest. If these are the only costs and they add up linearly, Extra Trees wins when one miss costs more than 5.75 false alarms. The choice could reverse on current traffic. I would test on a recent capture before recommending either model.
 
-| Classifier | Accuracy and errors | Balanced accuracy and macro F1 |
-| :--- | :--- | :--- |
-| Decision tree | 0.9993 (20 errors) | 0.8986 and 0.6078 |
-| Random forest | 0.9997 (9 errors) | 0.8811 and 0.6072 |
-| Extra trees | 0.9992 (24 errors) | 0.9113 and 0.6061 |
-| Logistic regression | 0.9972 (80 errors) | 0.9141 and 0.5664 |
+## Withdrawal model and DREAD scores
 
-I grouped duplicates before splitting the 62,516 records and fitted preprocessing on the 33,520 training rows. The forest made eleven fewer errors than the tree, yet the tree recognised all three cases of one rare class and the forest recognised two. All four models missed the only case of another class. I would repeat the grouped evaluation before choosing a classifier.
+I selected 17 of 36 threats across eight components, 12 flows and two boundaries. DREAD scores run from 1 to 3 for damage, reproducibility, exploitability, affected users and discoverability.
 
-![Destination bytes ranked first in my fitted decision tree. Importance here measures the reduction in impurity.](evidence/importance.png)
+## Selected threats from the withdrawal model
 
-*Destination bytes ranked first in my fitted decision tree. Importance here measures the reduction in impurity.*
+| ID | Flow | Threat | D₁ | R | E | A | D₂ | Total |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2 | F1 | Customer spoofing | 3 | 3 | 2 | 3 | 2 | 13 |
+| 23 | F10 | Service spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 3 | F1 | Teller input tampering | 3 | 3 | 2 | 3 | 3 | 14 |
+| 25 | F10 | Transaction input tampering | 3 | 2 | 2 | 3 | 2 | 12 |
+| 4 | F1 | Teller repudiation | 2 | 2 | 2 | 1 | 2 | 9 |
+| 26 | F10 | Transaction repudiation | 2 | 2 | 2 | 2 | 2 | 10 |
+| 5 | F1 | Request sniffing | 3 | 3 | 2 | 3 | 3 | 14 |
+| 19 | F8 | Weak resource access | 3 | 2 | 2 | 3 | 2 | 12 |
+| 6 | F1 | Teller process crash | 2 | 3 | 2 | 3 | 3 | 13 |
+| 28 | F10 | Transaction interruption | 3 | 2 | 2 | 3 | 2 | 12 |
+| 9 | F1 | Teller code execution | 3 | 2 | 2 | 3 | 2 | 12 |
+| 10 | F1 | Execution-flow change | 3 | 2 | 2 | 3 | 2 | 12 |
+| 16 | F7 | Ledger destination spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 17 | F7 | Resource exhaustion | 3 | 2 | 2 | 3 | 2 | 12 |
+| 18 | F8 | Ledger source spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 21 | F9 | Dispenser repudiation | 2 | 2 | 2 | 2 | 2 | 10 |
+| 22 | F9 | Dispense-flow interruption | 3 | 2 | 2 | 3 | 2 | 12 |
 
-**Replication note.** The saved confusion matrices reproduce the original table. Repeating the fit changed logistic regression’s balanced accuracy from 0.9141 to 0.9115. [Compare both runs and check the calculations](experiment/README.md).
+[Download this table as CSV](evidence/observations.csv)
 
-## Sources and scope
+![Agency reporting adds F13–F15. Authenticate the recipient and minimise disclosures.](evidence/reporting.png)
 
-My teller threat register, saved notebook output and grouped KDD Cup 1999 sample. The comparison covers a single split.
+*Figure 2. Agency reporting adds F13–F15. Authenticate the recipient and minimise disclosures.*
 
-- [UCI • KDD Cup 1999 data](https://archive.ics.uci.edu/dataset/130/kdd)
-- [Ten percent dataset • Source mirror](https://github.com/awantik/pyspark-learning/blob/master/kddcup.data_10_percent.gz)
+High risk starts at 12, medium at 8. Cases 3 and 5 affect many accounts. Exploitability scores 2 because harm depends on a validation or transport failure. Check the approved amount and protect the request in transit.
+
+[Read the proposed control for each model entry](evidence/controls.csv)
+
+## The effect of repeated records
+
+I sampled 62,516 KDD Cup 1999 records with replacement. I grouped identical labelled rows and fitted preprocessing inside each fold. I repeated all four models on the 22,463 distinct rows.
+
+## Five-fold evaluation of the intrusion detectors
+
+| Model | Sample macro F1 | Misses | False alarms | Unique macro F1 |
+| :--- | :--- | :--- | :--- | :--- |
+| Decision tree | 0.6467 ± 0.0478 | 45 | 83 | 0.6498 |
+| Random forest | 0.6745 ± 0.0456 | 29 | 5 | 0.6927 |
+| Extra trees | 0.6902 ± 0.0544 | 17 | 74 | 0.6859 |
+| Logistic regression | 0.6379 ± 0.0606 | 26 | 315 | 0.6030 |
+
+[Download this table as CSV](evidence/assessment.csv)
+
+Macro F1 averages five folds across 19 labels. The spread is one standard deviation. Misses count attacks classified as normal. False alarms count the reverse. Both are totals. Removing repeats changed class proportions, partitions and the ranking. Some folds lacked rare classes.
+
+![Original tree, top 20 features by impurity reduction.](evidence/importance.png)
+
+*Figure 3. Original tree, top 20 features by impurity reduction.*
+
+Destination bytes ranked first in this tree. I would check stability on recent traffic before using this historical pattern to guide monitoring.
+
+[See the training settings, original predictions, class counts and 40 verification results](experiment/README.md).
+
+## Evidence and references
+
+My teller model, DREAD worksheet, original confusion matrices and 40 repeated fits on KDD Cup 1999.
+
+- [UCI. KDD Cup 1999 data](https://archive.ics.uci.edu/dataset/130/kdd)
+- [University of New Brunswick. Duplicate records in KDD](https://www.unb.ca/cic/datasets/nsl.html)
+- [scikit-learn. StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html)
 
 ---
 
-[← W04](../Workshop-04-Threat-Modelling/README.md) · [Index](../README.md) · [W06 →](../Workshop-06-Dark-Web/README.md)
+[← W04](../Workshop-04-Threat-Modelling/README.md) · [Portfolio index](../README.md) · [W06 →](../Workshop-06-Dark-Web/README.md)

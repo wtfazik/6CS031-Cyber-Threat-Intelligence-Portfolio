@@ -1,51 +1,76 @@
-[← W05](../Workshop-05-IDS/README.md) · [Index](../README.md) · [W07 →](../Workshop-07-Wazuh-Deployment/README.md)
+[← W05](../Workshop-05-IDS/README.md) · [Portfolio index](../README.md) · [W07 →](../Workshop-07-Wazuh-Deployment/README.md)
 
 **6CS031   /   Week 06   /   Onion services and attribution**
 
-# What could I tell the board?
+# Onion services and the LockBit claim
 
-[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [Observations in CSV](evidence/observations.csv) · [Board briefing](../Presentation/Board-briefing.pdf)
+[Report in Word](Report.docx) · [Workshop in Word](Workshop.docx) · [My three board slides](../Presentation/Board-briefing.pdf)
 
-In a simulated extortion case the sender claimed a link to LockBit and said customer records had been copied. I used my onion service diagram to work out which part of that story a client could actually verify.
+> **Finding**  The simulated demand threatened to publish customer records. The sender’s claimed LockBit affiliation and possession of the data both remained unverified.
+>
+> **Decision**  Treat the potential impact as serious. Preserve records now and withhold attribution pending independent evidence.
 
-![My planned speaking time • minutes. Opening 1, Business impact 1, Decision 2.](evidence/comparison.svg)
+## Limits of service authentication
 
-## What the connection establishes
+I traced the connection in Figure 2 to see what the client learns. The introduction point forwards the request. The service joins the rendezvous relay, which returns the handshake response to the client in RENDEZVOUS2. A successful handshake authenticates the service at the chosen address. A convincing imitation at a different address can pass its own check. Neither result establishes who wrote a demand. Traffic patterns can narrow an investigation, and a personal sign-in can reveal identity even when the network conceals a location.
 
-The client checks a signed descriptor and learns where to send an introduction request. The introduction point passes that request on. The two circuits meet at the rendezvous point. Even a successful handshake at a lookalike address would only authenticate the service at that address.
+## Competing explanations
 
-Timing and volume might give an observer a reason to investigate. I would want independent evidence before naming an operator. A personal sign-in could reveal information about a user that the network itself had concealed.
+The classroom case describes LockBit affiliates using stolen logins or phishing, copying records and encrypting files. International authorities disrupted key infrastructure in February 2024 during Operation Cronos. An affiliate and an impersonator could both invoke the same name. Even a genuine ransom message leaves the extent of data loss open.
 
-## My part of the briefing
+## A decision before attribution
 
-I planned the opening, business impact and decision slides. I would ask the board to appoint an investigation lead, preserve records and agree a reporting time. Before recommending isolation I would ask which services depend on the affected systems. Evidence of data movement or an imminent outage would bring the update forward.
+I drafted the opening, business impact and decision slides (Figure 1). Separating those three questions kept the response proportionate. The security lead can investigate possible transfers while operations staff check which services isolation might interrupt. Credible evidence of data movement or an imminent outage warrants an earlier board update.
 
-## From onion service evidence to a board decision
+![My closing slide for the simulated briefing. It asks for an owner and a deadline.](evidence/decision.png)
 
-I compared my protocol diagram with the three slides I drafted for a simulated extortion briefing. For each claim I recorded what the source could establish and which decision still needed evidence.
+*Figure 1. My closing slide for the simulated briefing. It asks for an owner and a deadline.*
 
-| Source in my work | What it supports | What I would do next |
+## Evidence thresholds for the board briefing
+
+I compared my protocol diagram with the group’s eight-slide plan. I marked each statement as a scenario fact, an inference or an open question, then identified who could resolve it.
+
+![My revised sequence diagram, simplified from the Tor specification. The rendezvous relay forwards the service response in step 6.](evidence/rendezvous.png)
+
+*Figure 2. My revised sequence diagram, simplified from the Tor specification. The rendezvous relay forwards the service response in step 6.*
+
+## Assessing the sender’s claims
+
+| Evidence | Assessment | Follow-up |
 | :--- | :--- | :--- |
-| Diagram, introduction | A relay forwards the meeting request. | Keep the relay separate from the service operator in my analysis. |
-| Diagram, handshake | The client can authenticate the expected service. | Verify the sender’s identity independently. |
-| Opening slide, one minute | The scenario includes a demand and a threat of disclosure. | List data theft as an open question. |
-| Impact slide, one minute | Isolation could interrupt dependent services. | Ask operations staff to check dependencies. |
-| Decision slide, two minutes | The board can authorise evidence preservation immediately. | Request an update within 24 hours. |
+| Extortion demand | Threat made in the scenario | Preserve the message. |
+| Claim of stolen records | Copying remains unverified | Review transfer records. |
+| Timing similarity | Possible link between flows | Seek independent corroboration. |
+| Interrupted access | Availability issue | Check dependencies and duration. |
 
-My four minutes formed part of a planned 15-minute briefing. I would bring the update forward if evidence indicated an imminent outage or data theft. This exercise used a diagram and a draft scenario. I collected no live site observations.
+[Download this table as CSV](evidence/observations.csv)
 
-![My diagram follows the introduction request and shows where the two circuits meet.](evidence/rendezvous.png)
+## Planned contributions
 
-*My diagram follows the introduction request and shows where the two circuits meet.*
+| Slides | Responsibility | Purpose |
+| :--- | :--- | :--- |
+| 1–2 | My opening | Demand and conditional impact |
+| 3–4 | Case reviewer | Reported behaviour and checks |
+| 5 | Modelling lead | Customer data flows |
+| 6–7 | Response lead | Owners and escalation triggers |
+| 8 | My recommendation | Appoint a lead and request an update |
 
-## Sources and scope
+[Download this table as CSV](evidence/assessment.csv)
 
-My protocol diagram and individual speaking plan for a simulated group exercise. The scenario makes no claim about an actual incident.
+The plan allocated four of the fifteen minutes to my contribution. The board would receive an update within 24 hours. This was a planning exercise with no live site observations.
 
-- [Tor Project • Rendezvous specification](https://spec.torproject.org/rend-spec/)
-- [Tor Project • Browser safety](https://support.torproject.org/tor-browser/security/using-tb-safely/)
-- [Dingledine et al. • Tor, §6](https://www.usenix.org/legacy/events/sec04/tech/full_papers/dingledine/dingledine_html/)
+## What the client verifies
+
+A v3 address encodes an identity key, checksum and version. The client checks the signed descriptor before using an introduction point. The two circuits meet at the rendezvous relay. I would compare the complete address against a trusted copy before relying on the service identity.
+
+## Evidence and references
+
+My onion service diagram, draft board briefing and classroom material on LockBit. The financial institution scenario is fictional.
+
+- [Tor Project. Onion service protocol, section 4](https://github.com/torproject/torspec/blob/main/rend-spec-v3.txt)
+- [MITRE ATT&CK. LockBit](https://attack.mitre.org/software/S1202/)
+- [National Crime Agency. International disruption of LockBit, February 2024](https://www.nationalcrimeagency.gov.uk/news/nca-leads-international-investigation-targeting-worlds-most-harmful-ransomware-group)
 
 ---
 
-[← W05](../Workshop-05-IDS/README.md) · [Index](../README.md) · [W07 →](../Workshop-07-Wazuh-Deployment/README.md)
+[← W05](../Workshop-05-IDS/README.md) · [Portfolio index](../README.md) · [W07 →](../Workshop-07-Wazuh-Deployment/README.md)

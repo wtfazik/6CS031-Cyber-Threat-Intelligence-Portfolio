@@ -1,0 +1,8 @@
+Endpoint,Rule,Level,Count,Observed trigger
+Host,60227,8,58,Windows recognised an external device (event 6416).
+Host,61110,10,24,"Multiple system errors, including 12 DistributedCOM events with ID 10010."
+Host,60776,7,3,SessionEnv could not handle a Winlogon notification.
+Guest,19007,7,704,"CIS configuration checks, including audit and BitLocker settings."
+Guest,19014,9,5,Password and lockout checks changed from not applicable to failed.
+Guest,19005,9,5,The configuration score of 24% fell below 30%.
+Guest,60776,7,1,Winlogon reported the SessionEnv issue on the guest.

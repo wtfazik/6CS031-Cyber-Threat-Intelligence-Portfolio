@@ -1,7 +1,13 @@
-STRIDE category,Model entries,Proposed check
-Spoofing,6,Reject an unverified database peer.
-Tampering,13,Save a name containing an apostrophe without changing another row.
-Repudiation,4,"Trace a disputed edit to its actor, time and outcome."
-Information disclosure,2,Switch test accounts and check the cached attendance view.
-Denial of service,9,Measure whether database connections recover after demand falls.
-Elevation of privilege,32,Deny staff access when directory membership is uncertain.
+Category and total,Case,Priority,Proposed control,Residual concern
+Spoofing (6),1,High,Require staff MFA,Session misuse
+Spoofing,59,High,Verify database certificates,Trusted peer compromised
+Tampering (13),48,High,Encode displayed input,Uncovered display contexts
+Tampering,60,High,Parameterise database queries,Excess write privileges
+Repudiation (4),11,Medium,Log VPN decisions centrally,Missing events
+Repudiation,35,Medium,Record attendance changes,Shared sessions
+Disclosure (2),65,High,Restrict database reads,Excess rows
+Disclosure,66,Medium,Check ownership and prevent caching,Stale responses
+Denial of service (9),28,High,Limit sign-in traffic,Legitimate demand spikes
+Denial of service,61,Medium,Bound database connections,Slow recovery
+Privilege escalation (32),32,Medium,Verify request tokens,Compromised sessions
+Privilege escalation,43,High,Require verified staff membership,Stale directory groups

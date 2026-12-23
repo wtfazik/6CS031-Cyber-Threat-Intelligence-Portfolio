@@ -1,6 +1,6 @@
-Record in the event list,File fields and separate attributes,Result of review
-Installer,4 + 3 = 7,I corrected a spelling discrepancy against the original incident report.
-Payment-themed executable,9 + 1 = 10,The comparison log recorded no field differences.
-Decoded executable,10 + 1 = 11,The correlation panel showed only a common executable format shared with the payment-themed file.
-Unpacked executable,9 + 1 = 10,The comparison log flagged one field for separate review.
-All four records,32 + 6 = 38,The sum agreed with the dashboard.
+Case,Fields + separate,Review finding
+Fake installer / Cobalt Strike,4 + 3 = 7,One extra letter corrected
+AgentTesla,9 + 1 = 10,Payment-themed executable
+Formbook,10 + 1 = 11,Decoded executable
+Mirai,9 + 1 = 10,"Unpacked file, telfhash discrepancy"
+Total,32 + 6 = 38,Dashboard count matched

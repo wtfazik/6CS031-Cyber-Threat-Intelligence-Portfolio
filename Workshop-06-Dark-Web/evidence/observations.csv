@@ -1,6 +1,5 @@
-Source in my work,What it supports,What I would do next
-"Diagram, introduction",A relay forwards the meeting request.,Keep the relay separate from the service operator in my analysis.
-"Diagram, handshake",The client can authenticate the expected service.,Verify the sender’s identity independently.
-"Opening slide, one minute",The scenario includes a demand and a threat of disclosure.,List data theft as an open question.
-"Impact slide, one minute",Isolation could interrupt dependent services.,Ask operations staff to check dependencies.
-"Decision slide, two minutes",The board can authorise evidence preservation immediately.,Request an update within 24 hours.
+Evidence,Assessment,Follow-up
+Extortion demand,Threat made in the scenario,Preserve the message.
+Claim of stolen records,Copying remains unverified,Review transfer records.
+Timing similarity,Possible link between flows,Seek independent corroboration.
+Interrupted access,Availability issue,Check dependencies and duration.

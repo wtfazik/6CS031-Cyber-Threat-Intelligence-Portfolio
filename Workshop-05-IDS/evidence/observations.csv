@@ -1,5 +1,18 @@
-Classifier,Accuracy and errors,Balanced accuracy and macro F1
-Decision tree,0.9993 (20 errors),0.8986 and 0.6078
-Random forest,0.9997 (9 errors),0.8811 and 0.6072
-Extra trees,0.9992 (24 errors),0.9113 and 0.6061
-Logistic regression,0.9972 (80 errors),0.9141 and 0.5664
+ID,Flow,Threat,D₁,R,E,A,D₂,Total
+2,F1,Customer spoofing,3,3,2,3,2,13
+23,F10,Service spoofing,3,2,2,3,2,12
+3,F1,Teller input tampering,3,3,2,3,3,14
+25,F10,Transaction input tampering,3,2,2,3,2,12
+4,F1,Teller repudiation,2,2,2,1,2,9
+26,F10,Transaction repudiation,2,2,2,2,2,10
+5,F1,Request sniffing,3,3,2,3,3,14
+19,F8,Weak resource access,3,2,2,3,2,12
+6,F1,Teller process crash,2,3,2,3,3,13
+28,F10,Transaction interruption,3,2,2,3,2,12
+9,F1,Teller code execution,3,2,2,3,2,12
+10,F1,Execution-flow change,3,2,2,3,2,12
+16,F7,Ledger destination spoofing,3,2,2,3,2,12
+17,F7,Resource exhaustion,3,2,2,3,2,12
+18,F8,Ledger source spoofing,3,2,2,3,2,12
+21,F9,Dispenser repudiation,2,2,2,2,2,10
+22,F9,Dispense-flow interruption,3,2,2,3,2,12

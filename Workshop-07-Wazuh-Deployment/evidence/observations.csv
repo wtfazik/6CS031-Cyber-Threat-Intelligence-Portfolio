@@ -1,7 +1,7 @@
-Measure,Windows host,Windows guest
-Low alerts,"6,359",406
-Medium alerts,85,715
-High alerts,0,0
-Critical alerts,0,0
+Measure,Host,Guest
+Low (0–6),"6,359",406
+Medium (7–11),85,715
+High (12–14),0,0
+Critical (15+),0,0
 All alerts,"6,444","1,121"
 Critical inventory findings,0,32

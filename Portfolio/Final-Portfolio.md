@@ -1,545 +1,867 @@
 # Cyber Threat Intelligence
 
-**6CS031 · Practical portfolio · Public edition**  
-[Workshop index](../README.md) · [Word edition](Final-Portfolio.docx) · [PDF](Final-Portfolio.pdf) · [Board briefing](../Presentation/Board-briefing.pdf)
+**University of Wolverhampton   /   6CS031   /   2026–27**
 
-[W01](#week-01) · [W02](#week-02) · [W03](#week-03) · [W04](#week-04) · [W05](#week-05) · [W06](#week-06) · [W07](#week-07) · [W08](#week-08) · [W09](#week-09) · [W10](#week-10) · [W11](#week-11)
+[Portfolio index](../README.md) · [Word](Final-Portfolio.docx) · [PDF with bookmarks](Final-Portfolio.pdf)
+
+I used saved lab evidence to examine exposure, attribution, monitoring and sharing. Each decision is limited to the available records. The screenshots are selected excerpts. I withheld raw indicators and personal details. Week 11 continues the previous MISP exercise.
+
+## Contents
+
+- [Week 01 · Service age and exposure decisions](#week-01)
+- [Week 02 · Confidence in a Maltego affiliation graph](#week-02)
+- [Week 03 · Evidence for attempted credential collection](#week-03)
+- [Week 04 · Attendance disclosure across a trust boundary](#week-04)
+- [Week 05 · Withdrawal risk and detection errors](#week-05)
+- [Week 06 · Onion services and the LockBit claim](#week-06)
+- [Week 07 · Windows alert volume and patch priority](#week-07)
+- [Week 08 · SSH collection gaps and conflicting clocks](#week-08)
+- [Week 09 · MISP readiness and event visibility](#week-09)
+- [Week 10 · MISP correlation and campaign attribution](#week-10)
+- [Week 11 · MISP record counts and release criteria](#week-11)
 
 ## Week 01
 
-**Shodan** · [Open this week](../Workshop-01-Shodan/README.md)
+**Shodan   /   Service age and exposure decisions**
 
-### Three dates on one host page
+[Report in Word](../Workshop-01-Shodan/Report.docx) · [Workshop in Word](../Workshop-01-Shodan/Workshop.docx)
 
-[Report in Word](../Workshop-01-Shodan/Report.docx) · [Workshop in Word](../Workshop-01-Shodan/Workshop.docx) · [Observations in CSV](../Workshop-01-Shodan/evidence/observations.csv)
+> **Finding**  At review, the database observation was 18 days old. Even the more recent FTP response was a day older than its host summary.
+>
+> **Decision**  Give the database access review priority. The service owner needs to verify current permissions before anyone can assess data exposure.
 
-On 16 November 2026 I opened a Shodan host record and nearly gave the FTP response the wrong date. The summary said 12 November. The response itself came from 11 November. For an administrator asking when that particular service was last visible, I needed the response date.
+### The date that changed my assessment
 
-![Age at review • calendar days. Host summary 4, FTP reply 5, Database entry 18.](../Workshop-01-Shodan/evidence/comparison.svg)
+I reviewed the Shodan host record on 16 November 2026 to establish when the file transfer service had last responded. I had selected the second record from 1,285 results in the country search. It was a convenience sample of one. The summary showed 12 November (Figure 1). The FTP response carried an 11 November timestamp (Figure 2). Using the host date would have understated its age by a day. A rejected login told me how one attempt ended, leaving anonymous access unresolved.
 
-#### A warning worth checking
+![Host summary on the saved Shodan page, last seen 12 November.](../Workshop-01-Shodan/evidence/host-date.png)
 
-The database search result contained the phrase “Authentication partially enabled”. My notes also recorded MongoDB 8.0.11, although the saved search image did not show a version. When I checked again in November the entry still carried the 29 October date. Counting that visit as independent evidence would have overstated how recently anyone had observed the service.
+*Figure 1. Host summary on the saved Shodan page, last seen 12 November.*
 
-The FTP reply recorded a rejected login. It left anonymous access unresolved. I used only the indexed observations and made no connection to either host.
+![FTP response timestamp on the same page, 11 November at 14:17:23.](../Workshop-01-Shodan/evidence/response-date.png)
 
-#### What I would ask the owner
+*Figure 2. FTP response timestamp on the same page, 11 November at 14:17:23.*
 
-I would check which database roles can read which records and compare the approved clients with the current network rules. For FTP my first question would be whether anyone still depends on the service. An old search result is enough to start that conversation. Only the owner can confirm what is exposed today.
+### Limits of the database warning
 
-#### How old was each service observation?
+The MongoDB banner in Figure 3 read “Authentication partially enabled”. That warning could justify a review even if the service accepted connections only from approved clients. The November review still referred to the 29 October observation. My notes list version 8.0.11, but the image shows no version. Assigning a vulnerability from those notes alone risks sending the owner to investigate the wrong release.
 
-I compared the counts in my October search notes with the timestamps on two saved Shodan records. I measured age in calendar days at the November review, using the observation date beside each service response.
+![The separate MongoDB banner reports partial authentication. It omits the software version.](../Workshop-01-Shodan/evidence/database-warning.png)
 
-| Evidence | Recorded result | Interpretation |
+*Figure 3. The separate MongoDB banner reports partial authentication. It omits the software version.*
+
+### Scope of the review
+
+I used indexed records without contacting either system. Public visibility gives me no authority to test access. The owner can compare the installed release with vendor advisories and check which client roles can read records. Those checks would change my assessment. Another visit to the same historical entry would not.
+
+### Reconciling the search notes with the host record
+
+I compared four aggregate counts from 29 October and measured the age of each dated observation in calendar days as of 16 November 2026. The search count describes matching records, so one machine can contribute several results.
+
+### Search scope on 29 October
+
+| Scope | Matches | Interpretation |
 | :--- | :--- | :--- |
-| Apache search | 14,762,573 matches | Several records can describe one machine. |
-| With two filters | 161,213 matches | The second search retained 1.09% of the initial count. |
-| Host summary | 4 days old | The summary reflects the latest observation for the host. |
-| File transfer response | 5 days old | Using the host date would make this response appear one day newer. |
-| Database entry | 18 days old | The later review still displayed the October observation. |
+| Apache text match | 14,762,573 | Baseline across the index |
+| TCP 21 across the index | 4,667,974 | Port alone cannot identify FTP |
+| Great Britain, all services | 58,641,055 | Includes other software |
+| Same term, Great Britain and TCP 80 | 161,213 | 1.09% of the baseline |
 
-Both search conditions changed together, so I could not isolate their individual effects. For the database, I would ask the owner for current access rules. The older warning alone could not tell me whether anyone had read a record.
+[Download this table as CSV](../Workshop-01-Shodan/evidence/observations.csv)
 
-#### Sources and scope
+### Service evidence at review
 
-Search notes from 29 October and saved host observations reviewed on 16 November 2026.
+| Record | Observed | Risk and owner action |
+| :--- | :--- | :--- |
+| Host summary | 12 Nov · 4 days | A newer host date may obscure an older service record. Check the response. |
+| FTP, TCP 21 | 11 Nov · 5 days | Continued need is unclear. Confirm clients and transport protection. |
+| MongoDB, TCP 27017 | 29 Oct · 18 days | Permissions are uncertain. Review roles and network restrictions. |
 
-- [Shodan • What is Shodan?](https://help.shodan.io/the-basics/what-is-shodan)
-- [Shodan • Search query fundamentals](https://help.shodan.io/the-basics/search-query-fundamentals)
+[Download this table as CSV](../Workshop-01-Shodan/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+Dividing 161,213 by 14,762,573 gives 1.09% after rounding. Both conditions changed together. I cannot attribute the difference to geography or to the port alone.
 
----
+### What the index could miss
+
+A separate search for an exact banner phrase returned no matches. A service might identify itself differently or have changed since the last observation. That result gave me no basis to declare the service absent. I used the browser for this exercise and did not run the optional command-line task.
+
+### From an observation to a decision
+
+I would close the database review only after the owner confirmed that the approved clients and roles match the current configuration. For file transfer, I would first check for an active business dependency. An unused service can be retired without disrupting a client.
+
+### Evidence and references
+
+Search notes from 29 October 2026 and saved Shodan records reviewed on 16 November 2026.
+
+- [Shodan Help Center. What is Shodan?](https://help.shodan.io/the-basics/what-is-shodan)
+- [Shodan Help Center. Search query fundamentals](https://help.shodan.io/the-basics/search-query-fundamentals)
+
+[Back to contents](#contents)
 
 ## Week 02
 
-**Maltego** · [Open this week](../Workshop-02-Maltego/README.md)
+**Maltego   /   Confidence in a Maltego affiliation graph**
 
-### Who drew the connection?
+[Report in Word](../Workshop-02-Maltego/Report.docx) · [Workshop in Word](../Workshop-02-Maltego/Workshop.docx)
 
-[Report in Word](../Workshop-02-Maltego/Report.docx) · [Workshop in Word](../Workshop-02-Maltego/Workshop.docx) · [Observations in CSV](../Workshop-02-Maltego/evidence/observations.csv)
+> **Finding**  Five of the seven links in my discovery graph came from my own review. Only two came directly from Maltego.
+>
+> **Decision**  Report the documented professional connection with moderate confidence. Exclude inferences about residence or current ownership.
 
-My first Maltego graph seemed to connect two performers with the same city. Opening the saved GraphML changed my reading of it. One path went through an agency. I could establish where the agency had an office. The graph gave me no basis for placing either person’s home there.
+### A search result and a judgement
 
-![Discovery graph • seven links. Transform results 2, Added by hand 5.](../Workshop-02-Maltego/evidence/comparison.svg)
+Two name searches yielded 19 candidate articles between them. I kept one article per person after comparing professional profiles. The distinction between a tool result and a manual decision mattered when I followed a location back to an agency office. That office says where the representative works. The person’s home remained outside the evidence.
 
-#### Which results survived review?
+### Two kinds of missing data
 
-The two name searches suggested 17 articles for one person and two for the other. I retained one per person after comparing their professional profiles. In the company graph, all 24 search links started at the organisation. I could verify the founder names against its history, but I had used that very page to draw the links.
+The archive listed 165 captures. Maltego returned 24 snapshot entities (Figure 1). HTTP 425 responses and connection warnings prevented me from verifying a historical contact. I cannot tell how many pages contained one. I also lack a record of the individual Google searches, result expansion and IBM Watson enrichment. Those steps remain unverified.
 
-The saved image also predates the company search. That matters when someone wants to know which automatic searches I actually completed. I could not substantiate the separate enrichment steps from the image.
+![The footprint graph shows 24 purple snapshot nodes in the upper cluster. The lower cluster contains contact categories.](../Workshop-02-Maltego/evidence/snapshots.png)
 
-#### What an archive count misses
+*Figure 1. The footprint graph shows 24 purple snapshot nodes in the upper cluster. The lower cluster contains contact categories.*
 
-The archive listed 165 captures. Maltego returned 24 snapshots, and connection warnings and HTTP 425 responses prevented me from verifying the historical contact details. Next time I would log which captures opened successfully before comparing years. A failed retrieval can look remarkably like a change to a website.
+### Confidence and privacy
 
-#### Which links came from Maltego?
+I saved the company graph at 16:28, before the 16:32:53 search. Figure 2 shows the manual connections. Matching four labels to the page I had transcribed checked my accuracy. It supplied no independent confirmation. I kept the graph structure and omitted personal names and contact details from the public version.
 
-I counted links in four saved GraphML files and separated the relationships that Maltego returned from those I added after reviewing public sources. The two footprint graphs are different views of the same investigation.
+![The company graph links the About and Team pages to manually added entities. The crop excludes names.](../Workshop-02-Maltego/evidence/affiliation-edges.png)
 
-| Graph and node count | Automated links | Manual links |
+*Figure 2. The company graph links the About and Team pages to manually added entities. The crop excludes names.*
+
+### Provenance of graph links and search results
+
+I compared the session log with four GraphML exports from Maltego Graph Desktop 4.14.0. I rated a directly observed count high and a relationship supported only by one publisher moderate.
+
+### Saved graphs
+
+| View | Nodes | Transform links | Manual links |
+| :--- | :--- | :--- | :--- |
+| Discovery | 9 | 2 | 5 |
+| Full footprint | 37 | 30 | 5 |
+| Presentation | 13 | 7 | 4 |
+| Organisation | 33 | 24 | 10 |
+
+[Download this table as CSV](../Workshop-02-Maltego/evidence/observations.csv)
+
+### Transform results and checks
+
+| Transform or source | Result | Confidence in the stated finding |
 | :--- | :--- | :--- |
-| Discovery, 9 nodes | 2 | 5 |
-| Full footprint, 37 nodes | 30 | 5 |
-| Presentation view, 13 nodes | 7 | 4 |
-| Organisation, 33 nodes | 24 | 10 |
+| Search Page Titles | 2 and 17 candidates | Moderate for identity after profile checks |
+| To Email Addresses | 2 matched the agency page | High for the published listings |
+| To Phone Numbers | 3 of 4 matched, including a fax | High for those three entries |
+| To Snapshots | 24 snapshots, 2 shown in the short graph | High for count, low for historical contact details |
+| Search Web | 24 links from the company node | High for search origin |
+| About and Team pages | 4 founder labels checked | Moderate for founding roles |
 
-I retained two of the 24 archive snapshots in the presentation view. The full file preserves the other 22. I also checked four founder labels against the company history. Because I used that page to draw the links, agreement checks transcription. Independent confirmation would require another source.
+[Download this table as CSV](../Workshop-02-Maltego/evidence/assessment.csv)
 
-#### Sources and scope
+The two footprint files overlap. Adding their counts would double-count evidence. The archive and company searches each returned 24 results in separate tasks.
 
-Four local Maltego graph exports and a session log from 12 November 2026. Personal identifiers and contact details are omitted.
+### Evidence and references
 
-- [Funicular Films • Company history](https://funicularfilms.com/about-us/)
-- [Maltego • Product documentation](https://docs.maltego.com/)
+Four GraphML exports and the Maltego session log, 12 November 2026. Times are local to the session (UTC+5).
 
-[Back to contents](#cyber-threat-intelligence)
+- [Maltego. Product documentation](https://docs.maltego.com/)
+- [Maltego. Beginner’s guide to setting up a desktop account](https://www.maltego.com/blog/beginners-guide-to-maltego-setting-up-maltego-community-edition-ce/)
 
----
+[Back to contents](#contents)
 
 ## Week 03
 
-**ANY.RUN and VirusTotal** · [Open this week](../Workshop-03-ANYRUN/README.md)
+**ANY.RUN and VirusTotal   /   Evidence for attempted credential collection**
 
-### Did a message leave the machine?
+[Report in Word](../Workshop-03-ANYRUN/Report.docx) · [Workshop in Word](../Workshop-03-ANYRUN/Workshop.docx)
 
-[Report in Word](../Workshop-03-ANYRUN/Report.docx) · [Workshop in Word](../Workshop-03-ANYRUN/Workshop.docx) · [Observations in CSV](../Workshop-03-ANYRUN/evidence/observations.csv)
+> **Finding**  The sandbox recorded credential alerts and a mail connection. It left successful collection and delivery unconfirmed.
+>
+> **Decision**  Prioritise a comparison with server acceptance logs before escalating the incident as a data loss.
 
-In the Agent Tesla recording I followed a child process back to the parent that also created four temporary files. The registry reads supported an ATT&CK mapping to Query Registry (T1012). I could see why the credential alerts warranted investigation, but the recording did not establish which secret, if any, the process obtained.
+### Process history and the mail exchange
 
-![Indicators in the review. CSV records 16, Manual register 17.](../Workshop-03-ANYRUN/evidence/comparison.svg)
+In a 58-second Windows 10 recording, I traced RegSvcs.exe back to the parent process that created four temporary files. The child’s timeline and alerts appear in Figures 1 and 2. The sandbox identified Agent Tesla in memory and reported possible credential access. I could verify a request to encrypt the mail session (Figure 3). I saw no receipt for a delivered message.
 
-#### Where the mail evidence stops
+![Child process timeline from the Agent Tesla session, beginning 712 milliseconds into the run.](../Workshop-03-ANYRUN/evidence/process-timeline.png)
 
-The transcript showed a server greeting and a STARTTLS request. I kept the mail protocol mapping tentative. To decide whether data left the machine I would match the process timeline against the mail server’s acceptance and delivery records. The location of a mail server tells me little about who operated the sample.
+*Figure 1. Child process timeline from the Agent Tesla session, beginning 712 milliseconds into the run.*
 
-#### Keeping runs separate
+![The process panel shows memory detections and possible collection. The mapping table covers selected evidence across four cases.](../Workshop-03-ANYRUN/evidence/process-alerts.png)
 
-My search between 16 May and 12 November 2026 found no public ANY.RUN analysis for the other two assigned files. I used VirusTotal reports for those comparisons. Combining their observations into a single timeline would imply that events from separate environments happened together. The labels included DcRAT for the first file and Gulpix or Sfuzuan for the second.
+*Figure 2. The process panel shows memory detections and possible collection. The mapping table covers selected evidence across four cases.*
 
-The engine votes helped me prioritise review. For the second file I would look for evidence that either reported service started after a restart. That would carry more weight than seeing a shared resolver in the indicator list. In a separate AsyncRAT case, I would check the scheduled task history before treating the network alert as proof of exploitation.
+![The recorded STARTTLS request concerns transport encryption. Message delivery remains unverified.](../Workshop-03-ANYRUN/evidence/mail-request.png)
 
-#### What the sandbox records established
+*Figure 3. The recorded STARTTLS request concerns transport encryption. Message delivery remains unverified.*
 
-I separated observations from a single 58-second sandbox session from two file reports that aggregate multiple runs. For each source I recorded which conclusion would need additional evidence.
+### Limits of attribution
 
-| Evidence source | Observation | Remaining question |
+Using the Diamond Model, I could describe a suspected collection capability and the mail infrastructure it contacted. The recording identified neither the operator nor a real victim. The mail server’s location adds no reliable evidence about the operator. That distinction kept me from treating an infrastructure observation as attribution.
+
+### Separate execution histories
+
+My public ANY.RUN searches for two other files returned no analysis in the 16 May to 12 November 2026 window. I used matching VirusTotal reports instead. For the second file, two service entries justify checking for a start after reboot. A fourth case, AsyncRAT, showed scheduled activity. Its network signature left exploitation unresolved. I kept each case separate because the reports can combine observations from different runs.
+
+### Indicator inventory and ATT&CK assessment
+
+I reconciled the 16 entries in my CSV with my 17-entry manual register. The additional item is a shared resolver from the second file report. The counts below preserve each indicator category without publishing values.
+
+### Indicator inventory
+
+| Case | Count | Observed categories |
 | :--- | :--- | :--- |
-| Process history | Four temporary files and a child process | Which activity belonged to the child? |
-| Mail transcript | A greeting and a request for encryption | Did the server accept a message? |
-| First file report | 65 of 72 engines flagged the file | Did the reported input capture succeed? |
-| Second file report | 61 of 71 engines flagged the file | Did either of the two services start after a restart? |
-| Manual register | 17 indicators and eight technique mappings | Why did the CSV contain only 16 entries? |
+| Agent Tesla | 5 | 2 file digests, mail domain, network endpoint, process |
+| DcRAT label | 3 | File digest, domain, dropped file |
+| Gulpix or Sfuzuan labels | 6 | 2 file digests, 2 domains, 2 services |
+| AsyncRAT | 3 | File digest, 2 domains |
 
-I traced the extra entry to a shared resolver in the second report. Its presence has limited value without corroboration. Neither assigned file had a public ANY.RUN analysis in the original search window, so I used VirusTotal for the two comparisons and kept their observations separate from the recorded session.
+[Download this table as CSV](../Workshop-03-ANYRUN/evidence/observations.csv)
 
-#### Sources and scope
+### Eight selected ATT&CK mappings
 
-ANY.RUN session notes, two VirusTotal file reports and my manual indicator register. Sample links, destinations and authentication data are withheld.
+| Case | Technique | Basis and confidence |
+| :--- | :--- | :--- |
+| Agent Tesla | T1012 · Query Registry | Observed registry reads |
+| Agent Tesla | T1071.003 · Mail Protocols | Mail observed, command use uncertain |
+| DcRAT | T1562 · Impair Defenses | Reported Defender changes |
+| DcRAT | T1056 · Input Capture | Tag only, collection uncertain |
+| DcRAT | T1053 · Scheduled Task/Job | Reported technique tag |
+| Gulpix / Sfuzuan | T1543 · Create or Modify System Process | Two service entries, startup unverified |
+| Gulpix / Sfuzuan | T1112 · Modify Registry | Recorded Internet setting change |
+| AsyncRAT | T1053.005 · Scheduled Task | Scheduled activity in separate report |
 
-- [MITRE ATT&CK • Query Registry](https://attack.mitre.org/techniques/T1012/)
-- [MITRE ATT&CK • Mail protocols](https://attack.mitre.org/techniques/T1071/003/)
+[Download this table as CSV](../Workshop-03-ANYRUN/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+VirusTotal recorded 65 of 72 detections for the first comparison file and 61 of 71 for the second. These ratios measure engine agreement. They cannot establish persistence or transfer.
 
----
+### Evidence and references
+
+ANY.RUN process and network captures, two VirusTotal behaviour reports and a manual indicator register reviewed on 12 November 2026.
+
+- [MITRE ATT&CK. Query Registry](https://attack.mitre.org/techniques/T1012/)
+- [MITRE ATT&CK. Mail Protocols](https://attack.mitre.org/techniques/T1071/003/)
+- [ANY.RUN. Malware analysis reporting](https://any.run/cybersecurity-blog/malware-analysis-report/)
+- [Caltagirone, Pendergast and Betz (2013). The Diamond Model of Intrusion Analysis](https://www.semanticscholar.org/paper/The-Diamond-Model-of-Intrusion-Analysis-Caltagirone-Pendergast/6ca4981f4f0c31f8af717d387fc9a1691be81353)
+
+[Back to contents](#contents)
 
 ## Week 04
 
-**STRIDE and Microsoft TMT** · [Open this week](../Workshop-04-Threat-Modelling/README.md)
+**STRIDE and Microsoft TMT   /   Attendance disclosure across a trust boundary**
 
-### Whose attendance record came back?
+[Report in Word](../Workshop-04-Threat-Modelling/Report.docx) · [Workshop in Word](../Workshop-04-Threat-Modelling/Workshop.docx)
 
-[Report in Word](../Workshop-04-Threat-Modelling/Report.docx) · [Workshop in Word](../Workshop-04-Threat-Modelling/Workshop.docx) · [Observations in CSV](../Workshop-04-Threat-Modelling/evidence/observations.csv)
+> **Finding**  Two disclosure cases exposed a gap in my attendance model. Database permissions alone cannot guarantee that the portal returns the right student’s record.
+>
+> **Decision**  Keep the response case open until the model link is reconciled and two accounts pass a separation test.
 
-I traced a student’s request from the Canvas portal through the attendance application to SQL and back. The model contained only two information disclosure cases alongside 32 potential privilege escalations. The smaller category raised the question I wanted to test first.
+### Tracing the return path
 
-![Threats in my model. Awaiting investigation 12, Not started 54.](../Workshop-04-Threat-Modelling/evidence/comparison.svg)
+I followed a request through the Canvas portal to the attendance application and SQL store in Figure 1. Students enter over HTTPS and staff through a VPN. They use separate directory paths. Even if the application can query only the attendance table, that table still holds rows for many students. The portal must restrict what each account receives.
 
-#### Two different permissions
+![The data flow diagram shows 13 elements and 26 directed flows. The dashed outline marks the data centre trust boundary.](../Workshop-04-Threat-Modelling/evidence/attendance-flow.png)
 
-For threat 65 I would check whether the application can query only the tables it needs. A perfectly legitimate query could still return rows for several students. I added threat 66 to capture what could happen when the portal chooses which record to display.
+*Figure 1. The data flow diagram shows 13 elements and 26 directed flows. The dashed outline marks the data centre trust boundary.*
 
-The tool marked the interaction as deleted. The saved flow identifier and endpoints still matched the response. I would reopen the diagram and confirm the association before exporting the review again. The export also predates my updated note on staff VPN authorisation.
+### Reviewing generated threats
 
-#### A test with a clear failure condition
+Privilege escalation accounted for 32 of 66 entries. The generator evaluates individual interactions, so similar warnings can recur across flows. I compared two distinct decisions, request integrity at the portal and group membership at the VPN. I found no basis to dismiss the other 30 as duplicates. Their frequency alone cannot set priorities.
 
-I would give two test accounts different attendance histories, switch accounts and inspect both the returned data and the cached view. If either showed the first student’s details to the second, I would keep the case open. The twelve proposed controls in this model still need testing.
+### The unresolved link
 
-#### Reconciling the attendance threat model
+I added case 66 to capture disclosure on the return path. Analysis View says “Deleted” (Figure 2), although the stored endpoints and flow reference match the response. The export also predates my revised VPN note. A fresh export and a test that checks both returned fields and the cached page after switching accounts are still needed.
 
-I compared the exported threat list with my diagram of 13 elements and 26 directed flows. The six STRIDE categories below cover all 65 generated threats and the disclosure scenario I added. I selected two cases per category for review.
+![The selected disclosure case remains in a list of 66 threats. Its interaction field reads “Deleted”.](../Workshop-04-Threat-Modelling/evidence/interaction.png)
 
-| STRIDE category | Model entries | Proposed check |
-| :--- | :--- | :--- |
-| Spoofing | 6 | Reject an unverified database peer. |
-| Tampering | 13 | Save a name containing an apostrophe without changing another row. |
-| Repudiation | 4 | Trace a disputed edit to its actor, time and outcome. |
-| Information disclosure | 2 | Switch test accounts and check the cached attendance view. |
-| Denial of service | 9 | Measure whether database connections recover after demand falls. |
-| Elevation of privilege | 32 | Deny staff access when directory membership is uncertain. |
+*Figure 2. The selected disclosure case remains in a list of 66 threats. Its interaction field reads “Deleted”.*
 
-The export shows 12 entries awaiting investigation and 54 awaiting initial review. The application marked one attendance interaction as deleted, although its endpoints matched the saved response flow. I would reconcile that discrepancy before testing the controls. None of the proposed checks has a recorded pass.
+### Twelve proposed controls and residual concerns
 
-![My model shows 66 threats. The selected attendance response has a missing interaction link.](../Workshop-04-Threat-Modelling/evidence/interaction.png)
+I reconciled 65 generated entries and one manual addition in Microsoft Threat Modeling Tool 2016. The worksheet’s 58 entries belong to its example model. I selected two cases per STRIDE category. Priorities are qualitative judgements. Residual concerns assume the proposed controls work.
 
-*My model shows 66 threats. The selected attendance response has a missing interaction link.*
+### STRIDE review by model entry
 
-#### Sources and scope
+| Category and total | Case | Priority | Proposed control | Residual concern |
+| :--- | :--- | :--- | :--- | :--- |
+| Spoofing (6) | 1 | High | Require staff MFA | Session misuse |
+| Spoofing | 59 | High | Verify database certificates | Trusted peer compromised |
+| Tampering (13) | 48 | High | Encode displayed input | Uncovered display contexts |
+| Tampering | 60 | High | Parameterise database queries | Excess write privileges |
+| Repudiation (4) | 11 | Medium | Log VPN decisions centrally | Missing events |
+| Repudiation | 35 | Medium | Record attendance changes | Shared sessions |
+| Disclosure (2) | 65 | High | Restrict database reads | Excess rows |
+| Disclosure | 66 | Medium | Check ownership and prevent caching | Stale responses |
+| Denial of service (9) | 28 | High | Limit sign-in traffic | Legitimate demand spikes |
+| Denial of service | 61 | Medium | Bound database connections | Slow recovery |
+| Privilege escalation (32) | 32 | Medium | Verify request tokens | Compromised sessions |
+| Privilege escalation | 43 | High | Require verified staff membership | Stale directory groups |
 
-My attendance portal diagram, threat list and exported model report from 12 November 2026. The model describes a scenario.
+[Download this table as CSV](../Workshop-04-Threat-Modelling/evidence/observations.csv)
 
-- [Microsoft Learn • Threat Modeling Tool](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started)
+The export lists 12 entries awaiting investigation and 54 marked “Not Started”. No test results confirm these controls. A cached record crossing accounts would fail the proposed disclosure test.
 
-[Back to contents](#cyber-threat-intelligence)
+### Two separate acceptance tests
 
----
+For case 65, the application account should return attendance data and refuse a query outside its purpose. Case 66 needs a second check at the portal. A successful database permissions test can leave the response path vulnerable.
+
+### Evidence and references
+
+Canvas scenario diagram, saved threat entries and Microsoft Threat Modeling Tool export dated 12 November 2026.
+
+- [Microsoft Learn. Getting started with the Threat Modeling Tool](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started)
+- [OWASP. Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html)
+
+[Back to contents](#contents)
 
 ## Week 05
 
-**DREAD and intrusion detection** · [Open this week](../Workshop-05-IDS/README.md)
+**DREAD and intrusion detection   /   Withdrawal risk and detection errors**
 
-### Which errors would I accept?
+[Report in Word](../Workshop-05-IDS/Report.docx) · [Workshop in Word](../Workshop-05-IDS/Workshop.docx) · [All 17 proposed controls](../Workshop-05-IDS/evidence/controls.csv) · [Full IDS experiment](../Workshop-05-IDS/experiment/README.md) · [Notebook](../Workshop-05-IDS/experiment/Review.ipynb)
 
-[Report in Word](../Workshop-05-IDS/Report.docx) · [Workshop in Word](../Workshop-05-IDS/Workshop.docx) · [Observations in CSV](../Workshop-05-IDS/evidence/observations.csv) · [Reproduce the comparison](../Workshop-05-IDS/experiment/README.md)
+> **Finding**  Two teller threats tied at 14 out of 15. In the separate intrusion detection exercise, the model with the fewest false alarms missed 12 more attacks than Extra Trees.
+>
+> **Decision**  Check teller requests first. I favour Random Forest for a small review team because it produced just five false alarms.
 
-A customer disputes a debit and says the machine dispensed nothing. In my teller model I would match the approval and ledger entry to the dispenser’s response on flow F10. A missing receipt would trigger reconciliation. Repeating the request with the same transaction ID should never release cash twice.
+### What a debit can prove
 
-![Errors on 28,996 held-out records. Decision tree 20, Random forest 9, Extra trees 24, Logistic regression 80.](../Workshop-05-IDS/evidence/comparison.svg)
+I split the withdrawal into approval, ledger and cash delivery steps (Figure 1). A debit records an instruction. If the dispenser fails afterwards, I need one transaction reference across approval, debit and dispenser receipt to resolve a dispute. A retry on the agency reporting path must never trigger a second debit.
 
-#### When the headline result changes
+![My original teller model and the threat list in Microsoft Threat Modeling Tool.](../Workshop-05-IDS/evidence/withdrawal.png)
 
-In the separate intrusion detection exercise I drew 62,516 rows with replacement from the ten percent KDD Cup 1999 file. I kept identical labelled records together and used the first grouped split. The resulting test set held 28,996 rows. I fitted the transformations on the training partition.
+*Figure 1. My original teller model and the threat list in Microsoft Threat Modeling Tool.*
 
-The random forest made the fewest mistakes. The decision tree caught all three nmap examples and the forest caught two. The tree also led narrowly on macro F1. Its feature plot shows how heavily the fitted tree relied on destination bytes.
+### Why the first split misled me
 
-#### The hardest result to interpret
+Logistic regression missed just two attacks in my saved test. A single group of 24,111 identical rows made that split unusual. The smurf class accounted for 83.15% of test traffic and 33.37% of training traffic. I repeated the comparison with five grouped folds. Deduplicating the data changed the macro F1 leader from Extra Trees to Random Forest.
 
-All four models missed the only buffer_overflow example. Other labels had no test cases and contributed zero to the macro average. A missed case tells me a model failed once. An absent class tells me I have yet to test it. I would repeat the grouped evaluation and check recent traffic before recommending a model. In a repeat run the logistic model again made 80 errors, with macro F1 of 0.5620 against the original 0.5664. I kept both runs separate.
+### The price of a missed attack
 
-#### Withdrawal risk and detection errors
+Across all five folds, Extra Trees avoided 12 misses at the cost of 69 more false alarms than Random Forest. If these are the only costs and they add up linearly, Extra Trees wins when one miss costs more than 5.75 false alarms. The choice could reverse on current traffic. I would test on a recent capture before recommending either model.
 
-I reviewed 17 of 36 threats in my withdrawal model. Input tampering and interception each scored 14 out of 15 under DREAD. For a disputed debit, I would reconcile the ledger entry with the dispenser receipt. Separately, I compared four intrusion classifiers on the same 28,996 held-out KDD Cup records.
+### Withdrawal model and DREAD scores
 
-| Classifier | Accuracy and errors | Balanced accuracy and macro F1 |
-| :--- | :--- | :--- |
-| Decision tree | 0.9993 (20 errors) | 0.8986 and 0.6078 |
-| Random forest | 0.9997 (9 errors) | 0.8811 and 0.6072 |
-| Extra trees | 0.9992 (24 errors) | 0.9113 and 0.6061 |
-| Logistic regression | 0.9972 (80 errors) | 0.9141 and 0.5664 |
+I selected 17 of 36 threats across eight components, 12 flows and two boundaries. DREAD scores run from 1 to 3 for damage, reproducibility, exploitability, affected users and discoverability.
 
-I grouped duplicates before splitting the 62,516 records and fitted preprocessing on the 33,520 training rows. The forest made eleven fewer errors than the tree, yet the tree recognised all three cases of one rare class and the forest recognised two. All four models missed the only case of another class. I would repeat the grouped evaluation before choosing a classifier.
+### Selected threats from the withdrawal model
 
-![Destination bytes ranked first in my fitted decision tree. Importance here measures the reduction in impurity.](../Workshop-05-IDS/evidence/importance.png)
+| ID | Flow | Threat | D₁ | R | E | A | D₂ | Total |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2 | F1 | Customer spoofing | 3 | 3 | 2 | 3 | 2 | 13 |
+| 23 | F10 | Service spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 3 | F1 | Teller input tampering | 3 | 3 | 2 | 3 | 3 | 14 |
+| 25 | F10 | Transaction input tampering | 3 | 2 | 2 | 3 | 2 | 12 |
+| 4 | F1 | Teller repudiation | 2 | 2 | 2 | 1 | 2 | 9 |
+| 26 | F10 | Transaction repudiation | 2 | 2 | 2 | 2 | 2 | 10 |
+| 5 | F1 | Request sniffing | 3 | 3 | 2 | 3 | 3 | 14 |
+| 19 | F8 | Weak resource access | 3 | 2 | 2 | 3 | 2 | 12 |
+| 6 | F1 | Teller process crash | 2 | 3 | 2 | 3 | 3 | 13 |
+| 28 | F10 | Transaction interruption | 3 | 2 | 2 | 3 | 2 | 12 |
+| 9 | F1 | Teller code execution | 3 | 2 | 2 | 3 | 2 | 12 |
+| 10 | F1 | Execution-flow change | 3 | 2 | 2 | 3 | 2 | 12 |
+| 16 | F7 | Ledger destination spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 17 | F7 | Resource exhaustion | 3 | 2 | 2 | 3 | 2 | 12 |
+| 18 | F8 | Ledger source spoofing | 3 | 2 | 2 | 3 | 2 | 12 |
+| 21 | F9 | Dispenser repudiation | 2 | 2 | 2 | 2 | 2 | 10 |
+| 22 | F9 | Dispense-flow interruption | 3 | 2 | 2 | 3 | 2 | 12 |
 
-*Destination bytes ranked first in my fitted decision tree. Importance here measures the reduction in impurity.*
+[Download this table as CSV](../Workshop-05-IDS/evidence/observations.csv)
 
-**Replication note.** The saved confusion matrices reproduce the original table. Repeating the fit changed logistic regression’s balanced accuracy from 0.9141 to 0.9115. [Compare both runs and check the calculations](../Workshop-05-IDS/experiment/README.md).
+![Agency reporting adds F13–F15. Authenticate the recipient and minimise disclosures.](../Workshop-05-IDS/evidence/reporting.png)
 
-#### Sources and scope
+*Figure 2. Agency reporting adds F13–F15. Authenticate the recipient and minimise disclosures.*
 
-My teller threat register, saved notebook output and grouped KDD Cup 1999 sample. The comparison covers a single split.
+High risk starts at 12, medium at 8. Cases 3 and 5 affect many accounts. Exploitability scores 2 because harm depends on a validation or transport failure. Check the approved amount and protect the request in transit.
 
-- [UCI • KDD Cup 1999 data](https://archive.ics.uci.edu/dataset/130/kdd)
-- [Ten percent dataset • Source mirror](https://github.com/awantik/pyspark-learning/blob/master/kddcup.data_10_percent.gz)
+[Read the proposed control for each model entry](../Workshop-05-IDS/evidence/controls.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+### The effect of repeated records
 
----
+I sampled 62,516 KDD Cup 1999 records with replacement. I grouped identical labelled rows and fitted preprocessing inside each fold. I repeated all four models on the 22,463 distinct rows.
+
+### Five-fold evaluation of the intrusion detectors
+
+| Model | Sample macro F1 | Misses | False alarms | Unique macro F1 |
+| :--- | :--- | :--- | :--- | :--- |
+| Decision tree | 0.6467 ± 0.0478 | 45 | 83 | 0.6498 |
+| Random forest | 0.6745 ± 0.0456 | 29 | 5 | 0.6927 |
+| Extra trees | 0.6902 ± 0.0544 | 17 | 74 | 0.6859 |
+| Logistic regression | 0.6379 ± 0.0606 | 26 | 315 | 0.6030 |
+
+[Download this table as CSV](../Workshop-05-IDS/evidence/assessment.csv)
+
+Macro F1 averages five folds across 19 labels. The spread is one standard deviation. Misses count attacks classified as normal. False alarms count the reverse. Both are totals. Removing repeats changed class proportions, partitions and the ranking. Some folds lacked rare classes.
+
+![Original tree, top 20 features by impurity reduction.](../Workshop-05-IDS/evidence/importance.png)
+
+*Figure 3. Original tree, top 20 features by impurity reduction.*
+
+Destination bytes ranked first in this tree. I would check stability on recent traffic before using this historical pattern to guide monitoring.
+
+[See the training settings, original predictions, class counts and 40 verification results](../Workshop-05-IDS/experiment/README.md).
+
+### Evidence and references
+
+My teller model, DREAD worksheet, original confusion matrices and 40 repeated fits on KDD Cup 1999.
+
+- [UCI. KDD Cup 1999 data](https://archive.ics.uci.edu/dataset/130/kdd)
+- [University of New Brunswick. Duplicate records in KDD](https://www.unb.ca/cic/datasets/nsl.html)
+- [scikit-learn. StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html)
+
+[Back to contents](#contents)
 
 ## Week 06
 
-**Onion services and attribution** · [Open this week](../Workshop-06-Dark-Web/README.md)
+**Onion services and attribution   /   Onion services and the LockBit claim**
 
-### What could I tell the board?
+[Report in Word](../Workshop-06-Dark-Web/Report.docx) · [Workshop in Word](../Workshop-06-Dark-Web/Workshop.docx) · [My three board slides](../Presentation/Board-briefing.pdf)
 
-[Report in Word](../Workshop-06-Dark-Web/Report.docx) · [Workshop in Word](../Workshop-06-Dark-Web/Workshop.docx) · [Observations in CSV](../Workshop-06-Dark-Web/evidence/observations.csv) · [Board briefing](../Presentation/Board-briefing.pdf)
+> **Finding**  The simulated demand threatened to publish customer records. The sender’s claimed LockBit affiliation and possession of the data both remained unverified.
+>
+> **Decision**  Treat the potential impact as serious. Preserve records now and withhold attribution pending independent evidence.
 
-In a simulated extortion case the sender claimed a link to LockBit and said customer records had been copied. I used my onion service diagram to work out which part of that story a client could actually verify.
+### Limits of service authentication
 
-![My planned speaking time • minutes. Opening 1, Business impact 1, Decision 2.](../Workshop-06-Dark-Web/evidence/comparison.svg)
+I traced the connection in Figure 2 to see what the client learns. The introduction point forwards the request. The service joins the rendezvous relay, which returns the handshake response to the client in RENDEZVOUS2. A successful handshake authenticates the service at the chosen address. A convincing imitation at a different address can pass its own check. Neither result establishes who wrote a demand. Traffic patterns can narrow an investigation, and a personal sign-in can reveal identity even when the network conceals a location.
 
-#### What the connection establishes
+### Competing explanations
 
-The client checks a signed descriptor and learns where to send an introduction request. The introduction point passes that request on. The two circuits meet at the rendezvous point. Even a successful handshake at a lookalike address would only authenticate the service at that address.
+The classroom case describes LockBit affiliates using stolen logins or phishing, copying records and encrypting files. International authorities disrupted key infrastructure in February 2024 during Operation Cronos. An affiliate and an impersonator could both invoke the same name. Even a genuine ransom message leaves the extent of data loss open.
 
-Timing and volume might give an observer a reason to investigate. I would want independent evidence before naming an operator. A personal sign-in could reveal information about a user that the network itself had concealed.
+### A decision before attribution
 
-#### My part of the briefing
+I drafted the opening, business impact and decision slides (Figure 1). Separating those three questions kept the response proportionate. The security lead can investigate possible transfers while operations staff check which services isolation might interrupt. Credible evidence of data movement or an imminent outage warrants an earlier board update.
 
-I planned the opening, business impact and decision slides. I would ask the board to appoint an investigation lead, preserve records and agree a reporting time. Before recommending isolation I would ask which services depend on the affected systems. Evidence of data movement or an imminent outage would bring the update forward.
+![My closing slide for the simulated briefing. It asks for an owner and a deadline.](../Workshop-06-Dark-Web/evidence/decision.png)
 
-#### From onion service evidence to a board decision
+*Figure 1. My closing slide for the simulated briefing. It asks for an owner and a deadline.*
 
-I compared my protocol diagram with the three slides I drafted for a simulated extortion briefing. For each claim I recorded what the source could establish and which decision still needed evidence.
+### Evidence thresholds for the board briefing
 
-| Source in my work | What it supports | What I would do next |
+I compared my protocol diagram with the group’s eight-slide plan. I marked each statement as a scenario fact, an inference or an open question, then identified who could resolve it.
+
+![My revised sequence diagram, simplified from the Tor specification. The rendezvous relay forwards the service response in step 6.](../Workshop-06-Dark-Web/evidence/rendezvous.png)
+
+*Figure 2. My revised sequence diagram, simplified from the Tor specification. The rendezvous relay forwards the service response in step 6.*
+
+### Assessing the sender’s claims
+
+| Evidence | Assessment | Follow-up |
 | :--- | :--- | :--- |
-| Diagram, introduction | A relay forwards the meeting request. | Keep the relay separate from the service operator in my analysis. |
-| Diagram, handshake | The client can authenticate the expected service. | Verify the sender’s identity independently. |
-| Opening slide, one minute | The scenario includes a demand and a threat of disclosure. | List data theft as an open question. |
-| Impact slide, one minute | Isolation could interrupt dependent services. | Ask operations staff to check dependencies. |
-| Decision slide, two minutes | The board can authorise evidence preservation immediately. | Request an update within 24 hours. |
+| Extortion demand | Threat made in the scenario | Preserve the message. |
+| Claim of stolen records | Copying remains unverified | Review transfer records. |
+| Timing similarity | Possible link between flows | Seek independent corroboration. |
+| Interrupted access | Availability issue | Check dependencies and duration. |
 
-My four minutes formed part of a planned 15-minute briefing. I would bring the update forward if evidence indicated an imminent outage or data theft. This exercise used a diagram and a draft scenario. I collected no live site observations.
+[Download this table as CSV](../Workshop-06-Dark-Web/evidence/observations.csv)
 
-![My diagram follows the introduction request and shows where the two circuits meet.](../Workshop-06-Dark-Web/evidence/rendezvous.png)
+### Planned contributions
 
-*My diagram follows the introduction request and shows where the two circuits meet.*
+| Slides | Responsibility | Purpose |
+| :--- | :--- | :--- |
+| 1–2 | My opening | Demand and conditional impact |
+| 3–4 | Case reviewer | Reported behaviour and checks |
+| 5 | Modelling lead | Customer data flows |
+| 6–7 | Response lead | Owners and escalation triggers |
+| 8 | My recommendation | Appoint a lead and request an update |
 
-#### Sources and scope
+[Download this table as CSV](../Workshop-06-Dark-Web/evidence/assessment.csv)
 
-My protocol diagram and individual speaking plan for a simulated group exercise. The scenario makes no claim about an actual incident.
+The plan allocated four of the fifteen minutes to my contribution. The board would receive an update within 24 hours. This was a planning exercise with no live site observations.
 
-- [Tor Project • Rendezvous specification](https://spec.torproject.org/rend-spec/)
-- [Tor Project • Browser safety](https://support.torproject.org/tor-browser/security/using-tb-safely/)
-- [Dingledine et al. • Tor, §6](https://www.usenix.org/legacy/events/sec04/tech/full_papers/dingledine/dingledine_html/)
+### What the client verifies
 
-[Back to contents](#cyber-threat-intelligence)
+A v3 address encodes an identity key, checksum and version. The client checks the signed descriptor before using an introduction point. The two circuits meet at the rendezvous relay. I would compare the complete address against a trusted copy before relying on the service identity.
 
----
+### Evidence and references
+
+My onion service diagram, draft board briefing and classroom material on LockBit. The financial institution scenario is fictional.
+
+- [Tor Project. Onion service protocol, section 4](https://github.com/torproject/torspec/blob/main/rend-spec-v3.txt)
+- [MITRE ATT&CK. LockBit](https://attack.mitre.org/software/S1202/)
+- [National Crime Agency. International disruption of LockBit, February 2024](https://www.nationalcrimeagency.gov.uk/news/nca-leads-international-investigation-targeting-worlds-most-harmful-ransomware-group)
+
+[Back to contents](#contents)
 
 ## Week 07
 
-**Wazuh on Windows** · [Open this week](../Workshop-07-Wazuh-Deployment/README.md)
+**Wazuh on Windows   /   Windows alert volume and patch priority**
 
-### The quieter endpoint came first
+[Report in Word](../Workshop-07-Wazuh-Deployment/Report.docx) · [Workshop in Word](../Workshop-07-Wazuh-Deployment/Workshop.docx) · [All 32 critical findings](../Workshop-07-Wazuh-Deployment/evidence/inventory.csv) · [Medium alert totals](../Workshop-07-Wazuh-Deployment/evidence/medium-alerts.csv) · [Inventory by severity](../Workshop-07-Wazuh-Deployment/evidence/inventory-counts.csv) · [Configuration checks](../Workshop-07-Wazuh-Deployment/evidence/configuration.csv)
 
-[Report in Word](../Workshop-07-Wazuh-Deployment/Report.docx) · [Workshop in Word](../Workshop-07-Wazuh-Deployment/Workshop.docx) · [Observations in CSV](../Workshop-07-Wazuh-Deployment/evidence/observations.csv)
+> **Finding**  The Windows guest produced only 1,121 of 7,565 alerts but accounted for all 32 critical vulnerability findings.
+>
+> **Decision**  Review the guest first. Confirm which affected components are in use before scheduling an update.
 
-I initially tried to register a second Windows agent from another PowerShell window. That replaced my existing host registration. Installing the agent inside the VMware guest gave me two separate endpoints, which I checked against the operating system builds.
+### Checking the deployment
 
-![Medium alerts by endpoint. Windows host 85, Windows guest 715.](../Workshop-07-Wazuh-Deployment/evidence/comparison.svg)
+My second installation on the host replaced its existing registration. Installing inside the VMware guest gave me two active endpoints on Wazuh 4.14.10. Figure 1 shows their distinct Windows 11 Pro builds. The 24-hour query ended at 16:59:14 UTC, yet the first match appeared at 16:09:33 that day. I cannot infer what happened during the earlier hours.
 
-#### How much of the day did I see?
+![The endpoint list shows the host above the guest, each with a different Windows 11 Pro build.](../Workshop-07-Wazuh-Deployment/evidence/windows-builds.png)
 
-The dashboard query covered 24 hours. Its first matching event appeared at 16:09:33 UTC and the window ended at 16:59:14. I had less than an hour of observed activity. The gap at the start could easily disappear in a chart labelled “last day”.
+*Figure 1. The endpoint list shows the host above the guest, each with a different Windows 11 Pro build.*
 
-The host dominated total volume. On the guest, rule 19007 produced 704 configuration alerts in about eleven seconds. I would group those checks by scan time before counting outstanding problems.
+### Where the volume came from
 
-#### Why I would review the guest
+I traced 5,955 host alerts to process creation. Each exported row paired Windows Security Auditing event 4688 with Wazuh rule 67027. The export identifies the source but leaves the audit policy settings unknown. On the guest, 704 configuration alerts arrived in about eleven seconds. Those 704 events under rule 19007 account for 88% of all 800 medium alerts. I would group them by check and scan time before allocating reviews.
 
-Neither endpoint generated a critical alert. The inventory nevertheless matched 32 distinct critical CVEs to a single guest build condition. I would establish which affected services the guest uses, verify its update status and compare the same identifiers after another inventory cycle. I saw no evidence here that anyone had exploited them.
+### Checking applicability
 
-#### Why the quieter Windows guest came first
+The host still had 20 high inventory findings (Figure 2). Its 27% configuration score came from an Enterprise benchmark applied to Pro (Figure 3). I would check each control’s relevance before changing a setting. On the guest, all 32 critical findings shared a version condition. I found no evidence of exploitation in the export. I would start with the components in active use, then compare the 32 identifiers with a fresh scan after an approved update.
 
-I grouped the Wazuh alert export by endpoint and severity, counting repeated events separately. I then counted distinct critical findings in the vulnerability inventory. The two sources measure different things.
+![Host inventory with zero critical and 20 high findings.](../Workshop-07-Wazuh-Deployment/evidence/host-inventory.png)
 
-| Measure | Windows host | Windows guest |
+*Figure 2. Host inventory with zero critical and 20 high findings.*
+
+![Host configuration assessment and empty recent file event list.](../Workshop-07-Wazuh-Deployment/evidence/policy-check.png)
+
+*Figure 3. Host configuration assessment and empty recent file event list.*
+
+### Endpoint counts and critical inventory
+
+I grouped alerts by endpoint and rule level, retaining repeat events. I counted distinct critical CVEs separately. The guest build fell below the scanner threshold of 10.0.26300.9711.
+
+### Alert counts by Wazuh rule level
+
+| Measure | Host | Guest |
 | :--- | :--- | :--- |
-| Low alerts | 6,359 | 406 |
-| Medium alerts | 85 | 715 |
-| High alerts | 0 | 0 |
-| Critical alerts | 0 | 0 |
+| Low (0–6) | 6,359 | 406 |
+| Medium (7–11) | 85 | 715 |
+| High (12–14) | 0 | 0 |
+| Critical (15+) | 0 | 0 |
 | All alerts | 6,444 | 1,121 |
 | Critical inventory findings | 0 | 32 |
 
-The totals reconcile to 7,565 alerts. Process creation accounted for 5,955 on the host. One configuration rule produced 704 of the guest’s 715 medium alerts. All 32 critical inventory findings on the guest shared a build condition, so I would check service use and update status there first. All matches fell in the last hour of the query window. Neither event volume nor a version match establishes exploitation.
+[Download this table as CSV](../Workshop-07-Wazuh-Deployment/evidence/observations.csv)
 
-#### Sources and scope
+### Ten guest findings tied at the highest recorded score
 
-My Windows 11 host and guest inventory and Wazuh alert export, 17 December 2026. Results cover the observed interval only.
+| Local CVE record | Component | CVSS 3.1 |
+| :--- | :--- | :--- |
+| CVE-2026-69634 | iSCSI | 9.8 |
+| CVE-2026-69639 | libarchive | 9.8 |
+| CVE-2026-69883 | iSCSI | 9.8 |
+| CVE-2026-69886 | Imaging Component | 9.8 |
+| CVE-2026-70024 | IIS | 9.8 |
+| CVE-2026-70147 | PostScript driver | 9.8 |
+| CVE-2026-70153 | PostScript driver | 9.8 |
+| CVE-2026-70157 | System Information Console | 9.8 |
+| CVE-2026-83869 | DNS Server | 9.8 |
+| CVE-2026-83888 | CD-ROM driver | 9.8 |
 
-- [Wazuh • Security configuration assessment](https://documentation.wazuh.com/current/user-manual/capabilities/sec-config-assessment/index.html)
-- [Wazuh • Vulnerability detection](https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/how-it-works.html)
+[Download this table as CSV](../Workshop-07-Wazuh-Deployment/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+Thirty records scored 9.8 and two scored 9.0. I broke ties by ascending CVE number. The local inventory contains no verified update number. Confirm applicability with the vendor and compare the next inventory after patching.
 
----
+### Evidence and references
+
+Local Wazuh dashboard captures, Windows agent summaries, alert export and critical vulnerability inventory, 17 December 2026.
+
+- [Wazuh. Vulnerability detection](https://documentation.wazuh.com/current/user-manual/capabilities/vulnerability-detection/how-it-works.html)
+- [Wazuh. Security configuration assessment](https://documentation.wazuh.com/current/user-manual/capabilities/sec-config-assessment/index.html)
+
+[Back to contents](#contents)
 
 ## Week 08
 
-**SSH monitoring** · [Open this week](../Workshop-08-Wazuh-Detection/README.md)
+**SSH monitoring   /   SSH collection gaps and conflicting clocks**
 
-### Three logins before collection
+[Report in Word](../Workshop-08-Wazuh-Detection/Report.docx) · [Workshop in Word](../Workshop-08-Wazuh-Detection/Workshop.docx)
 
-[Report in Word](../Workshop-08-Wazuh-Detection/Report.docx) · [Workshop in Word](../Workshop-08-Wazuh-Detection/Workshop.docx) · [Observations in CSV](../Workshop-08-Wazuh-Detection/evidence/observations.csv)
+> **Finding**  Wazuh recorded all six SSH logins after journal collection began. Three earlier successes explain the gap with Ubuntu.
+>
+> **Decision**  The observed logins fit routine administration. Check clock histories before using these alerts to measure detection speed.
 
-I started with a discrepancy in a 15-minute window on 17 December 2026. The last successful SSH login came from the virtual adapter on my own Windows host. The DHCP lease placed the other lab machine elsewhere. Blocking the source would have interrupted my access.
+### Checking the source
 
-![Successful SSH logins. Ubuntu journal 9, Wazuh matches 6, Before collection 3.](../Workshop-08-Wazuh-Detection/evidence/comparison.svg)
+I compared the Ubuntu journal and Wazuh export from 17:48 to 18:03 UTC. The journal contained nine successes. The six dashboard hits showed successful authentication (Figure 1). The final login came from my Windows virtual adapter. VMware Tools and the DHCP lease placed Kali elsewhere. Blocking the recorded source would have interrupted my own access.
 
-#### Where collection actually began
+![The six filtered events show successful SSH authentication under rule 5715.](../Workshop-08-Wazuh-Detection/evidence/ssh-success.png)
 
-The third login occurred at 17:59:18 UTC. Six seconds later the collector began reading the journal. I matched each subsequent login using its original timestamp, process ID and source port. All six matches carried rule 5715.
+*Figure 1. The six filtered events show successful SSH authentication under rule 5715.*
 
-The last Wazuh alert was stamped 18:00:52. Ubuntu recorded the login at 18:01:40. I would check both clocks before trying to measure detection delay. Alert time alone even gave the events the wrong apparent order across the two systems.
+### Testing the timing explanation
 
-#### What the offline test added
+The third login preceded collector startup by six seconds (Figure 2). The next six spanned 112 seconds in Ubuntu but only 5.299 seconds in Wazuh (Figure 4). A constant clock offset preserves elapsed time. Batch processing might compress the alert times, but on synchronised clocks it cannot explain an alert apparently arriving 47.640 seconds before its source event. A clock adjustment in a virtual machine remains possible.
 
-Separate synthetic records exercised rules 5760 and 5763. That showed how the rules classified failures. The observed journal contained successful public key administration and no failed passwords during the interval. I found no basis for reporting a live brute-force incident.
+![The Ubuntu journal marks the start of collection at 17:59:24 UTC.](../Workshop-08-Wazuh-Detection/evidence/collector-start.png)
 
-#### Reconciling the SSH journal with Wazuh
+*Figure 2. The Ubuntu journal marks the start of collection at 17:59:24 UTC.*
 
-I compared a 15-minute slice of the Ubuntu journal with the Wazuh event export. I split the journal at collector startup and matched later entries by event time, process and source port. I excluded the separate synthetic test.
+![Elapsed time from each system’s first record. The six alerts cluster within 5.299 seconds.](../Workshop-08-Wazuh-Detection/evidence/elapsed.png)
 
-| Comparison | Journal | Wazuh export |
+*Figure 4. Elapsed time from each system’s first record. The six alerts cluster within 5.299 seconds.*
+
+### Separating the offline test
+
+The journal showed no failed passwords. In a separate synthetic test, rule 5760 classified failures as password guessing. Only one test series produced rule 5763 for brute force (Figure 3). That result tells me how the rules classified the test records. It gives me no evidence of a live attack.
+
+![The offline test output shows one aggregate classification across two synthetic series.](../Workshop-08-Wazuh-Detection/evidence/offline-results.png)
+
+*Figure 3. The offline test output shows one aggregate classification across two synthetic series.*
+
+### Six matched logins across two clocks
+
+I matched journal entries to exported events by the original log time, process and source port. I subtracted each journal time from its alert timestamp. Negative values indicate an earlier alert clock reading.
+
+### Matched events on 17 December 2026
+
+| Journal UTC | Alert UTC | Difference (s) |
 | :--- | :--- | :--- |
-| Successful logins before collection | 3 | 0 matches |
-| Successful logins after collection began | 6 | 6 matches |
-| All successful logins | 9 | 6 matches |
-| Time between first and last matched records | 112 seconds | 5.3 seconds by alert time |
-| Last matched login, UTC | 18:01:40 | 18:00:52 by alert time |
+| 17:59:48 | 18:00:47.061 | +59.061 |
+| 18:00:01 | 18:00:47.962 | +46.962 |
+| 18:00:41 | 18:00:48.238 | +7.238 |
+| 18:01:02 | 18:00:48.376 | −13.624 |
+| 18:01:21 | 18:00:50.839 | −30.161 |
+| 18:01:40 | 18:00:52.360 | −47.640 |
 
-The third login preceded collection by six seconds. Restricting the comparison to the monitored interval accounts for all six subsequent logins. The timestamps still disagree, so I would check the clocks before estimating detection delay. The journal showed no failed passwords in this interval.
+[Download this table as CSV](../Workshop-08-Wazuh-Detection/evidence/observations.csv)
 
-#### Sources and scope
+### Observed and synthetic evidence
 
-My Ubuntu journal, Wazuh export, virtual network records and separate offline rule tests from 17 December 2026.
+| Source | Result | Interpretation |
+| :--- | :--- | :--- |
+| Live journal | Nine successes | Three before collection |
+| Live dashboard | Six rule 5715 matches | Valid Accounts and Remote Services |
+| Offline samples | Two sets of nine entries | One aggregate brute-force alert |
 
-- [Wazuh • SSH rule definitions](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0095-sshd_rules.xml)
-- [Wazuh • Rule testing](https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html)
-- [MITRE ATT&CK • T1110](https://attack.mitre.org/techniques/T1110/)
+[Download this table as CSV](../Workshop-08-Wazuh-Detection/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+The journal records whole seconds. The displayed differences retain the export’s precision, so they cannot establish millisecond latency. The saved material lacks time synchronisation status. The next check is to compare guest and manager clock histories with collector activity, then repeat a benign login after synchronisation.
 
----
+### Evidence and references
+
+Ubuntu journal, Wazuh event export, virtual network records and a separate offline rule test, 17 December 2026.
+
+- [Wazuh 4.14.10. SSH rule definitions](https://github.com/wazuh/wazuh/blob/v4.14.10/ruleset/rules/0095-sshd_rules.xml)
+- [Wazuh. Testing decoders and rules](https://documentation.wazuh.com/4.14/user-manual/ruleset/testing.html)
+- [MITRE ATT&CK. Brute Force](https://attack.mitre.org/techniques/T1110/)
+
+[Back to contents](#contents)
 
 ## Week 09
 
-**MISP deployment** · [Open this week](../Workshop-09-MISP-Setup/README.md)
+**MISP deployment   /   MISP readiness and event visibility**
 
-### Who could see a labelled event?
+[Report in Word](../Workshop-09-MISP-Setup/Report.docx) · [Workshop in Word](../Workshop-09-MISP-Setup/Workshop.docx)
 
-[Report in Word](../Workshop-09-MISP-Setup/Report.docx) · [Workshop in Word](../Workshop-09-MISP-Setup/Workshop.docx) · [Observations in CSV](../Workshop-09-MISP-Setup/evidence/observations.csv)
+> **Finding**  After a failed startup check, all five MISP services reported healthy. The five sharing labels I enabled left access across organisations unverified.
+>
+> **Decision**  Keep sensitive reports out of the lab until an ordinary user in a second organisation fails to retrieve a restricted test event.
 
-Docker completed its test on my local Ubuntu Server VM. MISP stopped during its first startup when the modules service failed a health check. By the time I inspected it, the service was healthy. I retried with the same images so that I could tell whether those images worked.
+### The failed startup check
 
-![TLP taxonomy • local setup. Available entries 8, Active markings 5.](../Workshop-09-MISP-Setup/evidence/comparison.svg)
+Docker ran its test container on Ubuntu Server 24.04 in VMware. I used this local instance in place of Azure. My notes record that the modules service failed its initial health check. By the next inspection it was healthy. I retried the web service using the original images. Figure 1 shows the result. That success makes a persistent image fault less likely. The original failure log is missing, so I cannot distinguish slow initialisation from a temporary dependency failure.
 
-#### From a web response to a role
+![All five services report healthy after the retry.](../Workshop-09-MISP-Setup/evidence/service-health.png)
 
-The sign-in page returned HTTP 200 after the retry. I then checked the organisation and standard User role in MISP 3.0.1. The status code alone could not tell me which role the account held. I still have no explanation for the first health check failure.
+*Figure 1. All five services report healthy after the retry.*
 
-#### A label and a permission
+### The limit of a successful sign-in
 
-I activated five entries in the Traffic Light Protocol taxonomy. Under FIRST’s guidance, TLP:AMBER can include a client who needs information for protection. TLP:AMBER+STRICT restricts circulation to the recipient’s organisation.
+I changed the default administrator password, restricted the tunnel to the local machine and checked the ordinary User role in MISP 3.0.1. Figure 2 shows the available markings. Selecting a handling label gave me no evidence of what another organisation could read. For example, a client at risk could receive a necessary warning under TLP:AMBER. Under TLP:AMBER+STRICT, I would first need permission to share outside my organisation.
 
-I would use a harmless test event and compare the view from two organisations before trusting the distribution settings. Seeing the right tag in my own account only showed me what I had selected.
+![The local selector shows the five enabled TLP markings.](../Workshop-09-MISP-Setup/evidence/tag-selection.png)
 
-#### MISP startup and sharing checks
+*Figure 2. The local selector shows the five enabled TLP markings.*
 
-I compared the container status log with the web response, the application’s role display and the classification tables. Each check answered a separate question about whether the lab was ready to use.
+### Proposed access test
 
-| Evidence source | Observed result | What this establishes |
+A repeatable API check could compare the same harmless event from two ordinary accounts. The owner should see it. The second organisation should see neither a listing nor the event itself. I have yet to run this test. If both requests failed, I could be looking at a broken account. The owner’s successful request is therefore a necessary control.
+
+### Service checks and handling rules
+
+I compared the status capture with the application response and database counts. I then checked which Traffic Light Protocol markings appeared in the tag selector and matched their intended audiences to FIRST guidance.
+
+### Observed deployment results
+
+| Evidence | Result | Scope |
 | :--- | :--- | :--- |
-| Docker test output | Test container completed | The container runtime worked before MISP started. |
-| Compose health history | One initial failure, then five healthy services | The same images worked on retry. The cause of the delay remains open. |
-| Web response log | HTTP 200 | The application served its sign-in page. |
-| Role display | Standard user role active | The account had an ordinary member’s role. |
-| Database counts | 148 galaxies and 185 taxonomies | The local collections contained classification data. |
-| Tag list and taxonomy | 5 active markings from 8 entries | The selectable labels were a subset of the catalogue. |
+| Container status | 5 healthy | After retry only |
+| Sign-in page | HTTP 200 | Page reachable |
+| Database | 148 galaxies | Context for events |
+| Database | 185 taxonomies | Classification vocabularies |
+| TLP selector | 5 of 8 entries | Enabled markings |
 
-The enabled markings record how recipients should handle information. To assess actual visibility, I would compare access to a harmless event from two different organisations. I did not run that comparison.
+[Download this table as CSV](../Workshop-09-MISP-Setup/evidence/observations.csv)
 
-#### Sources and scope
+### Audience permitted by each active marking
 
-Local Compose health history, MISP role view, taxonomy counts and tag list. The lab ran on Ubuntu Server 24.04 in VMware.
+| Marking | Permitted audience |
+| :--- | :--- |
+| TLP:RED | Original individual recipients only |
+| TLP:AMBER+STRICT | People who need the information within the recipient’s organisation |
+| TLP:AMBER | The organisation and its clients on a protective need-to-know basis |
+| TLP:GREEN | The relevant community through private channels |
+| TLP:CLEAR | Anyone, subject to copyright rules |
 
-- [Docker • Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
-- [MISP • Docker deployment](https://github.com/MISP/misp-docker)
-- [FIRST • TLP 2.0](https://www.first.org/tlp/)
+[Download this table as CSV](../Workshop-09-MISP-Setup/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+Before extending access beyond this lab, I recommend verifying TLS certificate validation and restoring a protected backup into an isolated instance. Both checks remain outstanding.
 
----
+### Evidence and references
+
+Local Docker status output, MISP user view, database counts and tag selector.
+
+- [MISP Project. Docker deployment](https://github.com/MISP/misp-docker)
+- [MISP Project. Taxonomies](https://github.com/MISP/misp-taxonomies)
+- [FIRST. Traffic Light Protocol 2.0](https://www.first.org/tlp/)
+
+[Back to contents](#contents)
 
 ## Week 10
 
-**MISP correlation** · [Open this week](../Workshop-10-MISP-Intelligence/README.md)
+**MISP correlation   /   MISP correlation and campaign attribution**
 
-### One match, two different files
+[Report in Word](../Workshop-10-MISP-Intelligence/Report.docx) · [Workshop in Word](../Workshop-10-MISP-Intelligence/Workshop.docx)
 
-[Report in Word](../Workshop-10-MISP-Intelligence/Report.docx) · [Workshop in Word](../Workshop-10-MISP-Intelligence/Workshop.docx) · [Observations in CSV](../Workshop-10-MISP-Intelligence/evidence/observations.csv)
+> **Finding**  MISP linked Formbook and AgentTesla through a Windows executable format. That single match gives me low confidence in a common campaign.
+>
+> **Decision**  Keep the cases separate and ask for independent delivery evidence before merging them.
 
-MISP linked my Formbook record to an AgentTesla event. I opened the correlation because I wanted to know what I could reasonably pass to the next shift. The only shared value was application/x-dosexec, a common format for Windows executables.
+### A common file type
 
-![Attributes in four MISP events. File object fields 32, Standalone attributes 6.](../Workshop-10-MISP-Intelligence/evidence/comparison.svg)
+My four unpublished events contained 38 attributes (Figure 1). Opening the correlation panel revealed one shared value, application/x-dosexec (Figures 2 and 3). The two files had different SHA-256 values, and the Formbook record described a decoded file. A file format can match across unrelated software. Different files can also appear in one campaign.
 
-#### How specific was the match?
+![The dashboard records four events, 38 attributes and four objects.](../Workshop-10-MISP-Intelligence/evidence/event-counts.png)
 
-The SHA-256 values differed. In the Formbook case the filename referred to a decoded file, so I also had to check which stage I was comparing. Different files could belong to one campaign, but the common format gave me little reason to join these records. I would look for independent evidence of a shared delivery source.
+*Figure 1. The dashboard records four events, 38 attributes and four objects.*
 
-I also checked the installer case against Cyble’s September 2023 report. A spelling discrepancy changed the domain. I corrected the entry and left automatic detection off for the two network indicators. I would want current local evidence before recommending a block. The installer event linked Cobalt Strike to eight ATT&CK entries from the reported incident.
+![One event and one attribute appear in the correlation panel.](../Workshop-10-MISP-Intelligence/evidence/correlation.png)
 
-#### What I left unresolved
+*Figure 2. One event and one attribute appear in the correlation panel.*
 
-The comparison log flagged the Mirai telfhash value. I would leave that field out of alerts while checking the unpacked file against its source. The four events remained unpublished. They describe public reports and give me no evidence of a local infection.
+![The matching field is the MIME type of a Windows executable.](../Workshop-10-MISP-Intelligence/evidence/shared-format.png)
 
-#### Reconciling four MISP file records
+*Figure 3. The matching field is the MIME type of a Windows executable.*
 
-I split the dashboard total into fields held inside each file object and attributes stored separately. The local comparison log gave me a second check on the values imported from public reports.
+### An attribution test
 
-| Record in the event list | File fields and separate attributes | Result of review |
+Using the Diamond Model, I could describe a capability in each record. I found no shared infrastructure, victim or adversary in the correlation. I discounted the MIME match during triage. I left MISP’s settings unchanged, so the evidence cannot establish how an exclusion would affect other cases. For Mirai the recorded digest belongs to the unpacked file. The packed parent would need a separate comparison.
+
+### Source and detection decisions
+
+A format check could not resolve a spelling discrepancy in the fake installer case. I checked the hostname against Cyble’s September 2023 report and removed the extra letter from my record. I left detection off for both historical network indicators. If the domain appeared in current DNS logs, I would check for a matching installer process on that device before recommending a block. The eight ATT&CK labels describe the reported Cobalt Strike incident. I saw no evidence of local execution. A proposed STIX 2.1 export should preserve the source and the distinction between reported and observed behaviour.
+
+### Checking the four imported events
+
+I compared the private event list with the local API results, counting each file field once and recording separate attributes alongside it.
+
+### Dashboard reconciliation
+
+| Case | Fields + separate | Review finding |
 | :--- | :--- | :--- |
-| Installer | 4 + 3 = 7 | I corrected a spelling discrepancy against the original incident report. |
-| Payment-themed executable | 9 + 1 = 10 | The comparison log recorded no field differences. |
-| Decoded executable | 10 + 1 = 11 | The correlation panel showed only a common executable format shared with the payment-themed file. |
-| Unpacked executable | 9 + 1 = 10 | The comparison log flagged one field for separate review. |
-| All four records | 32 + 6 = 38 | The sum agreed with the dashboard. |
+| Fake installer / Cobalt Strike | 4 + 3 = 7 | One extra letter corrected |
+| AgentTesla | 9 + 1 = 10 | Payment-themed executable |
+| Formbook | 10 + 1 = 11 | Decoded executable |
+| Mirai | 9 + 1 = 10 | Unpacked file, telfhash discrepancy |
+| Total | 32 + 6 = 38 | Dashboard count matched |
 
-A count alone would have missed the discrepancy in the unpacked file. I would withhold the disputed value from alerts. I also kept the two Windows cases separate because a shared format provides little evidence of a common campaign.
+[Download this table as CSV](../Workshop-10-MISP-Intelligence/evidence/observations.csv)
 
-![The MISP panel lists one shared value, the Windows executable format.](../Workshop-10-MISP-Intelligence/evidence/correlation.png)
+### ATT&CK entries recorded on the installer event
 
-*The MISP panel lists one shared value, the Windows executable format.*
+| Technique | Recorded label |
+| :--- | :--- |
+| T1566 | Phishing |
+| T1036 | Masquerading |
+| T1204 | User Execution |
+| T1059 | Command and Scripting Interpreter |
+| T1059.001 | PowerShell |
+| T1202 | Indirect Command Execution |
+| T1140 | Deobfuscate/Decode Files or Information |
+| T1095 | Non-Application Layer Protocol |
 
-#### Sources and scope
+[Download this table as CSV](../Workshop-10-MISP-Intelligence/evidence/assessment.csv)
 
-Four local MISP events, my comparison log, the Cyble incident report and public MalwareBazaar metadata.
+The count reconciled despite a Mirai field mismatch. I recommend withholding that value from alerts pending review. PowerShell is a sub-technique of the interpreter entry, so eight labels do not imply eight distinct actions.
 
-- [Cyble • Fake installer report, 2023](https://cyble.com/blog/covert-delivery-of-cobalt-strike-beacon-via-sophos-phishing-website/)
-- [MISP • Data model](https://www.misp-project.org/datamodels/)
+### Evidence and references
 
-[Back to contents](#cyber-threat-intelligence)
+Local MISP dashboard, correlation panel, event comparison log and published incident metadata.
 
----
+- [MISP Project. Data models](https://www.misp-project.org/datamodels/)
+- [MISP Project. Galaxy clusters](https://github.com/MISP/misp-galaxy)
+- [Caltagirone, Pendergast and Betz (2013). The Diamond Model of Intrusion Analysis](https://www.semanticscholar.org/paper/The-Diamond-Model-of-Intrusion-Analysis-Caltagirone-Pendergast/6ca4981f4f0c31f8af717d387fc9a1691be81353)
+- [Cyble (2023). Cobalt Strike and the fake Sophos site](https://cyble.com/blog/covert-delivery-of-cobalt-strike-beacon-via-sophos-phishing-website/)
+- [OASIS. STIX and TAXII](https://oasis-open.github.io/cti-documentation/)
+
+[Back to contents](#contents)
 
 ## Week 11
 
-**MISP review and sharing** · [Open this week](../Workshop-11-MISP-Analysis/README.md)
+**MISP review and sharing   /   MISP record counts and release criteria**
 
-### Why I stopped before importing again
+[Report in Word](../Workshop-11-MISP-Analysis/Report.docx) · [Workshop in Word](../Workshop-11-MISP-Analysis/Workshop.docx) · [Redacted JSON preview](../Workshop-11-MISP-Analysis/evidence/preview.json)
 
-[Report in Word](../Workshop-11-MISP-Analysis/Report.docx) · [Workshop in Word](../Workshop-11-MISP-Analysis/Workshop.docx) · [Observations in CSV](../Workshop-11-MISP-Analysis/evidence/observations.csv)
+> **Finding**  The seven-day display showed 38 attributes while the daily view showed 69. The event records account for all 31 additions.
+>
+> **Decision**  Avoid a duplicate import. Hold external release until the receiving team confirms its purpose and review date.
 
-The Week 11 guide repeated Week 10. I extended my existing MISP work with three further records and kept the earlier installer event intact. Two dashboard views then gave me different totals. Before adding anything else I counted the fields in each new object.
+### The dashboard discrepancy
 
-![MISP attribute reconciliation. Earlier total 38, Added fields and links 31, Reconciled total 69.](../Workshop-11-MISP-Analysis/evidence/comparison.svg)
+With identical filters and a common end time, the weekly count should equal or exceed the daily count. Figures 1 and 2 show separate captures. A stale widget could explain the difference, but I lack a simultaneous refresh with identical filters. I used the underlying event totals to check completeness.
 
-#### What a match would mean
+![The seven-day view retained four events and 38 attributes.](../Workshop-11-MISP-Analysis/evidence/weekly-counts.png)
 
-For the AsyncRAT ZIP archive, a matching mail gateway record could establish that the archive reached the gateway. I would still check whether anyone extracted it and whether a process started on the device. For the LummaStealer executable I would check process starts directly. For the RemcosRAT script I would look at script host records and child processes.
+*Figure 1. The seven-day view retained four events and 38 attributes.*
 
-I verified the three file hashes against the source metadata. The family names remained the source’s classifications. I did not handle any samples.
+![The daily view showed seven events and 69 attributes.](../Workshop-11-MISP-Analysis/evidence/daily-counts.png)
 
-#### A smaller handover
+*Figure 2. The daily view showed seven events and 69 attributes.*
 
-I previewed five fields per record locally. I chose the hash, file type, source link, reported signature and handling label. Before sharing I would agree how the recipient should report a match without naming a user. I sent nothing. The original events and the three additions remained unpublished in MISP.
+### A local API check
 
-#### Accounting for 31 additional attributes
+I created three events manually and used the local MISP API to add file objects, Malpedia clusters and source links and check the saved values. The three SHA-256 values matched the original records. The only field differences involved letter case in TLSH. The family labels came from MalwareBazaar. I handled no samples.
 
-I extended the earlier MISP exercise with three unpublished records based on public metadata. When the dashboard totals differed, I checked each new object against the event list before deciding whether an entry was missing.
+### Conditions for sharing
 
-| Evidence source | Observed count | Contribution to the check |
+Figure 3 shows organisation-only access alongside TLP:CLEAR. I prepared a local JSON preview and sent nothing. My proposed recipient is a partner security operations team. I have high confidence in the transcription and lower confidence in the reported family labels. I propose a 30-day review period, then expiry unless fresh evidence supports renewal. I would use STIX 2.1 to describe the evidence and TAXII over HTTPS for an approved exchange with a verified recipient. I would ask the recipient for the matching file type and execution evidence without including user identities.
+
+![The event’s distribution setting limits visibility despite TLP:CLEAR.](../Workshop-11-MISP-Analysis/evidence/distribution.png)
+
+*Figure 3. The event’s distribution setting limits visibility despite TLP:CLEAR.*
+
+### File evidence and a limited sharing preview
+
+I extended Week 10 using the same worksheet. I counted the fields and source references on each new event. I then compared the sum with the original four records and inspected the local preview.
+
+### Three additions to the existing data
+
+| Reported family | Fields + source | Evidence still needed |
 | :--- | :--- | :--- |
-| Seven-day dashboard | 38 attributes | The display still showed the earlier total. |
-| Windows executable | 10 file fields and 1 source reference | 11 additional attributes |
-| ZIP archive | 9 file fields and 1 source reference | 10 additional attributes |
-| JavaScript file | 9 file fields and 1 source reference | 10 additional attributes |
-| Combined event records | 28 file fields and 3 source references | 31 additional attributes |
-| 24-hour dashboard | 69 attributes | The displayed count agreed with 38 + 31. |
+| LummaStealer | 10 + 1 = 11 | Executable process start |
+| AsyncRAT | 9 + 1 = 10 | Archive extraction and execution |
+| RemcosRAT | 9 + 1 = 10 | Script host and child processes |
+| New records | 28 + 3 = 31 | 38 earlier + 31 new = 69 |
 
-The records explain the entire increase. The two dashboard views alone cannot establish why one showed an earlier count. A separate local preview contained three rows of five public fields each. I did not send that preview or download any samples.
+[Download this table as CSV](../Workshop-11-MISP-Analysis/evidence/observations.csv)
 
-#### Sources and scope
+### Release review
 
-My follow-up event list, dashboard views and local JSON preview. Only aggregate findings appear here.
+| Check | Recorded outcome |
+| :--- | :--- |
+| Local preview | 3 records with 5 fields each |
+| Public copy | File digests and source locations withheld |
+| Distribution | All three remained unpublished |
+| Transfer | No external delivery |
 
-- [FIRST • Traffic Light Protocol 2.0](https://www.first.org/tlp/)
-- [MISP • Data model](https://www.misp-project.org/datamodels/)
+[Download this table as CSV](../Workshop-11-MISP-Analysis/evidence/assessment.csv)
 
-[Back to contents](#cyber-threat-intelligence)
+A matching ZIP at a mail gateway cannot establish execution. In the Pyramid of Pain, exact file matches are easy to lose when content changes. Following the extraction and process history gives the recipient a second way to investigate.
 
----
+### Why the archive needs a different check
+
+I enabled detection on the archive digest. Renaming the ZIP can leave that value intact, while repacking can change it. I would distinguish a gateway match from extraction on a device and check the extracted files against process records.
+
+The preview has one row per event with the file digest, type, reported signature, source and handling label. I removed digests and source locations from the public copy. A recipient would need the approved original to check a match.
+
+### Evidence and references
+
+Two local dashboard captures, MISP API comparison results and an unpublished JSON preview.
+
+- [MISP Project. Data models](https://www.misp-project.org/datamodels/)
+- [FIRST. Traffic Light Protocol 2.0](https://www.first.org/tlp/)
+- [Bianco (2013). The Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html)
+- [OASIS. STIX and TAXII](https://oasis-open.github.io/cti-documentation/)
+
+[Back to contents](#contents)
